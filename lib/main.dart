@@ -1,26 +1,35 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app/theme.dart';
 import 'screens/home_screen.dart';
 import 'services/binary_locator.dart';
 import 'services/ytdlp_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   final locator = BinaryLocator();
+  final downloads = await getDownloadsDirectory();
+  final service = YtDlpService(
+    ytdlpPath: locator.find('yt-dlp') ?? 'yt-dlp',
+    ffmpegPath: locator.find('ffmpeg') ?? 'ffmpeg',
+  );
   runApp(
-    BiliApp(
-      analyzer: YtDlpService(
-        ytdlpPath: locator.find('yt-dlp') ?? 'yt-dlp',
-        ffmpegPath: locator.find('ffmpeg') ?? 'ffmpeg',
-      ),
-    ),
+    BiliApp(analyzer: service, downloader: service, outputDir: downloads!.path),
   );
 }
 
 class BiliApp extends StatelessWidget {
-  const BiliApp({super.key, required this.analyzer});
+  const BiliApp({
+    super.key,
+    required this.analyzer,
+    required this.downloader,
+    required this.outputDir,
+  });
 
   final Analyzer analyzer;
+  final Downloader downloader;
+  final String outputDir;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +38,11 @@ class BiliApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
-      home: HomeScreen(analyzer: analyzer),
+      home: HomeScreen(
+        analyzer: analyzer,
+        downloader: downloader,
+        outputDir: outputDir,
+      ),
     );
   }
 }

@@ -1,0 +1,85 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/download_task.dart';
+import 'error_detail.dart';
+import 'format.dart';
+
+class QueueTile extends StatelessWidget {
+  const QueueTile({
+    super.key,
+    required this.task,
+    required this.onCancel,
+    required this.onRetry,
+    required this.onOpenFolder,
+  });
+
+  final DownloadTask task;
+  final VoidCallback onCancel;
+  final VoidCallback onRetry;
+  final VoidCallback onOpenFolder;
+
+  String get _statusText => switch (task.status) {
+    DownloadStatus.queued => 'Menunggu giliran',
+    DownloadStatus.downloading => [
+      if (!task.quality.audioOnly) task.stream == 1 ? 'Video' : 'Audio',
+      if (task.percent case final percent?) '${(percent * 100).floor()}%',
+      if (task.speed case final speed?) formatSpeed(speed),
+      if (task.eta case final eta?) 'sisa ${formatDuration(eta)}',
+    ].join('  '),
+    DownloadStatus.merging => 'Menggabungkan...',
+    DownloadStatus.done => 'Selesai',
+    DownloadStatus.failed => 'Gagal: ${task.errorMessage}',
+    DownloadStatus.cancelled => 'Dibatalkan',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = task.errorDetail;
+    return Card(
+      child: ListTile(
+        title: Text(
+          '${task.title} (${task.quality.label})',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            if (task.isActive)
+              LinearProgressIndicator(
+                value: task.status == DownloadStatus.merging
+                    ? null
+                    : task.percent,
+              ),
+            Text(_statusText),
+          ],
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: switch (task.status) {
+            DownloadStatus.queued ||
+            DownloadStatus.downloading ||
+            DownloadStatus.merging => [
+              TextButton(onPressed: onCancel, child: const Text('Batal')),
+            ],
+            DownloadStatus.done => [
+              TextButton(
+                onPressed: onOpenFolder,
+                child: const Text('Buka folder'),
+              ),
+            ],
+            DownloadStatus.failed || DownloadStatus.cancelled => [
+              if (detail != null && detail.isNotEmpty)
+                TextButton(
+                  onPressed: () => showErrorDetail(context, detail),
+                  child: const Text('Detail'),
+                ),
+              TextButton(onPressed: onRetry, child: const Text('Ulangi')),
+            ],
+          },
+        ),
+      ),
+    );
+  }
+}

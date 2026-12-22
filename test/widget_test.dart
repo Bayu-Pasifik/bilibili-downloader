@@ -5,6 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 
+BiliApp app(Analyzer analyzer, [Downloader? downloader]) => BiliApp(
+  analyzer: analyzer,
+  downloader: downloader ?? FakeDownloader(),
+  outputDir: 'out',
+);
+
 Future<void> analyze(WidgetTester tester, String input) async {
   await tester.enterText(find.byType(TextField), input);
   await tester.tap(find.text('Analisis'));
@@ -13,14 +19,14 @@ Future<void> analyze(WidgetTester tester, String input) async {
 
 void main() {
   testWidgets('menampilkan layar awal', (tester) async {
-    await tester.pumpWidget(BiliApp(analyzer: FakeAnalyzer()));
+    await tester.pumpWidget(app(FakeAnalyzer()));
 
     expect(find.text('Bilibili Downloader'), findsOneWidget);
     expect(find.text('Tempel link Bilibili untuk mulai.'), findsOneWidget);
   });
 
   testWidgets('menampilkan hasil analisis dan kualitas', (tester) async {
-    await tester.pumpWidget(BiliApp(analyzer: FakeAnalyzer(sampleInfo)));
+    await tester.pumpWidget(app(FakeAnalyzer(sampleInfo)));
     await analyze(tester, 'BV1TtUdzGEH1');
 
     expect(find.text('Judul contoh'), findsOneWidget);
@@ -29,7 +35,7 @@ void main() {
   });
 
   testWidgets('menolak link tidak valid', (tester) async {
-    await tester.pumpWidget(BiliApp(analyzer: FakeAnalyzer()));
+    await tester.pumpWidget(app(FakeAnalyzer()));
     await analyze(tester, 'https://youtube.com/x');
 
     expect(find.textContaining('Masukkan link video'), findsOneWidget);
@@ -37,10 +43,27 @@ void main() {
 
   testWidgets('menampilkan error analisis', (tester) async {
     await tester.pumpWidget(
-      BiliApp(analyzer: FakeAnalyzer(null, YtDlpException('Video dibatasi.'))),
+      app(FakeAnalyzer(null, YtDlpException('Video dibatasi.'))),
     );
     await analyze(tester, 'BV1TtUdzGEH1');
 
     expect(find.text('Video dibatasi.'), findsOneWidget);
+  });
+
+  testWidgets('download masuk antrean dan bisa dibatalkan', (tester) async {
+    final downloader = FakeDownloader();
+    await tester.pumpWidget(app(FakeAnalyzer(sampleInfo), downloader));
+    await analyze(tester, 'BV1TtUdzGEH1');
+
+    await tester.tap(find.text('Download'));
+    await tester.pump();
+    expect(find.text('Antrean'), findsOneWidget);
+    expect(find.text('Judul contoh (1080p)'), findsOneWidget);
+    expect(downloader.handles, hasLength(1));
+
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dibatalkan'), findsOneWidget);
+    expect(find.text('Ulangi'), findsOneWidget);
   });
 }

@@ -27,13 +27,13 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('P1'));
+    await tester.tap(find.widgetWithText(FilterChip, 'P1'));
     await tester.pump();
     await tester.tap(find.text('Download'));
     expect(requested!.map((p) => p.index), [2]);
 
     // Tanpa part terpilih tombol nonaktif.
-    await tester.tap(find.text('P2'));
+    await tester.tap(find.widgetWithText(FilterChip, 'P2'));
     await tester.pump();
     requested = null;
     await tester.tap(find.text('Download'));

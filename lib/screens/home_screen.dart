@@ -1,14 +1,28 @@
+import 'dart:io';
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/analyze_controller.dart';
+import '../controllers/queue_controller.dart';
+import '../models/download_task.dart';
+import '../models/video_info.dart';
 import '../services/ytdlp_service.dart';
+import '../widgets/queue_tile.dart';
 import '../widgets/url_bar.dart';
 import '../widgets/video_card.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.analyzer});
+  const HomeScreen({
+    super.key,
+    required this.analyzer,
+    required this.downloader,
+    required this.outputDir,
+  });
 
   final Analyzer analyzer;
+  final Downloader downloader;
+  final String outputDir;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -17,8 +31,38 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final _analyze = AnalyzeController(widget.analyzer);
 
+  late final _queue = QueueController(widget.downloader);
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Menutup jendela tidak boleh meninggalkan yt-dlp dan ffmpeg hidup.
+    _lifecycle = AppLifecycleListener(
+      onExitRequested: () async {
+        await _queue.cancelAll();
+        return AppExitResponse.exit;
+      },
+    );
+  }
+
+  void _download(VideoInfo info, List<VideoPart> parts, Quality quality) {
+    for (final part in parts) {
+      _queue.add(
+        url: part.url,
+        title: info.parts.length > 1
+            ? '${info.title} - ${part.title}'
+            : info.title,
+        quality: quality,
+        outputDir: widget.outputDir,
+      );
+    }
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _queue.dispose();
     _analyze.dispose();
     super.dispose();
   }
@@ -28,18 +72,33 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Bilibili Downloader')),
       body: ListenableBuilder(
-        listenable: _analyze,
+        listenable: Listenable.merge([_analyze, _queue]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
             UrlBar(loading: _analyze.loading, onSubmit: _analyze.analyze),
             const SizedBox(height: 16),
             ..._result(context),
+            if (_queue.tasks.isNotEmpty) ..._queueList(context),
           ],
         ),
       ),
     );
   }
+
+  List<Widget> _queueList(BuildContext context) => [
+    const SizedBox(height: 16),
+    Text('Antrean', style: Theme.of(context).textTheme.titleMedium),
+    const SizedBox(height: 8),
+    for (final task in _queue.tasks)
+      QueueTile(
+        key: ValueKey(task.id),
+        task: task,
+        onCancel: () => _queue.cancel(task),
+        onRetry: () => _queue.retry(task),
+        onOpenFolder: () => Process.run('explorer.exe', [task.outputDir]),
+      ),
+  ];
 
   List<Widget> _result(BuildContext context) {
     if (_analyze.loading) return const [LinearProgressIndicator()];
@@ -53,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (_analyze.info case final info?) {
       return [
-        VideoCard(key: ValueKey(info), info: info, onDownload: (_, _, _) {}),
+        VideoCard(key: ValueKey(info), info: info, onDownload: _download),
       ];
     }
     return const [Center(child: Text('Tempel link Bilibili untuk mulai.'))];
