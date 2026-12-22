@@ -21,11 +21,26 @@ class AnalyzeController extends ChangeNotifier {
 
   Future<void> retry() => analyze(_input);
 
+  /// Link yang sedang ditampilkan.
+  String link = '';
+
+  /// Menampilkan hasil yang sudah dianalisis di tempat lain.
+  void show(String url, VideoInfo value) {
+    if (loading) return;
+    link = _input = url;
+    info = value;
+    error = null;
+    notice = null;
+    errorDetail = '';
+    notifyListeners();
+  }
+
   Future<void> analyze(String input) async {
     if (loading) return;
     _input = input;
     final links = normalizeBilibiliLinks(input);
     info = null;
+    link = links.length == 1 ? links.single : '';
     notice = null;
     errorDetail = '';
     if (links.isEmpty) {

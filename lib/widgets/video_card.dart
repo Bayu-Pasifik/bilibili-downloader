@@ -22,6 +22,7 @@ class VideoCard extends StatefulWidget {
     this.defaultHeight,
     this.downloaded = 0,
     this.codec = 'h264',
+    this.onWatch,
   });
 
   final VideoInfo info;
@@ -33,6 +34,9 @@ class VideoCard extends StatefulWidget {
 
   /// Codec pilihan, untuk memperkirakan ukuran.
   final String codec;
+
+  /// Null bila tidak bisa dipantau atau sudah dipantau.
+  final VoidCallback? onWatch;
 
   @override
   State<VideoCard> createState() => _VideoCardState();
@@ -216,6 +220,11 @@ class _VideoCardState extends State<VideoCard> {
                           tooltip: 'Unduh sebagian rentang waktu saja',
                           selected: _clip,
                           onSelected: (value) => setState(() => _clip = value),
+                        ),
+                      if (widget.onWatch case final watch?)
+                        OutlinedButton(
+                          onPressed: watch,
+                          child: const Text('Pantau'),
                         ),
                       FilledButton.icon(
                         onPressed: _selected.isEmpty ? null : _submit,

@@ -43,6 +43,55 @@ Future<void> analyze(WidgetTester tester, String input) async {
 }
 
 void main() {
+  testWidgets('koleksi dipantau dan hanya video barunya ditampilkan', (
+    tester,
+  ) async {
+    VideoInfo collection(List<String> ids) => VideoInfo(
+      id: 'c',
+      title: 'Seri',
+      heights: const [360],
+      parts: [
+        for (final (i, id) in ids.indexed)
+          VideoPart(
+            index: i + 1,
+            title: 'ep $id',
+            url: 'https://www.bilibili.com/video/BV$id',
+          ),
+      ],
+    );
+    final analyzer = FakeAnalyzer(collection(['aaaaaaaaaa', 'bbbbbbbbbb']));
+    final downloader = FakeDownloader();
+    await tester.pumpWidget(app(analyzer, downloader));
+    await analyze(tester, 'https://space.bilibili.com/1/lists/2?type=season');
+    await tester.tap(find.text('Pantau'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pantau'), findsNothing);
+
+    Future<void> check() async {
+      await tester.tap(find.byTooltip('Pantauan'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cek video baru'));
+      await tester.pumpAndSettle();
+    }
+
+    await check();
+    expect(find.textContaining('Belum ada video baru'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    analyzer.info = collection(['aaaaaaaaaa', 'bbbbbbbbbb', 'cccccccccc']);
+    await check();
+    await tester.tap(find.text('Download'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(downloader.handles.single.task.title, 'ep cccccccccc');
+
+    await tester.tap(find.byTooltip('Pantauan'));
+    // Transisi halaman butuh dua frame; progress bar mencegah settle.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('3 video dikenal'), findsOneWidget);
+  });
+
   testWidgets('PC dimatikan setelah antrean selesai, bisa dibatalkan', (
     tester,
   ) async {

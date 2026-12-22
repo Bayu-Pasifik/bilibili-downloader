@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app/theme.dart';
 import 'controllers/history_controller.dart';
 import 'controllers/settings_controller.dart';
+import 'controllers/watch_controller.dart';
 import 'models/download_task.dart';
 import 'screens/home_screen.dart';
 import 'services/app_updater.dart';
@@ -46,6 +47,9 @@ Future<void> main() async {
     entries: await historyStore.load(),
     store: historyStore,
   );
+  final watch = await WatchController.load(
+    File(p.join(support.path, 'watch.json')),
+  );
   final engine = Engine(settings);
   final queueStore = QueueStore(File(p.join(support.path, 'queue.json')));
   final restoredTasks = await queueStore.load();
@@ -59,6 +63,7 @@ Future<void> main() async {
       downloader: engine,
       settings: settings,
       history: history,
+      watch: watch,
       queueStore: queueStore,
       restoredTasks: restoredTasks,
       notify: notifier.show,
@@ -73,6 +78,7 @@ class BiliApp extends StatelessWidget {
     required this.downloader,
     required this.settings,
     required this.history,
+    this.watch,
     this.queueStore,
     this.notify,
     this.open = openPath,
@@ -84,6 +90,7 @@ class BiliApp extends StatelessWidget {
   final Downloader downloader;
   final SettingsController settings;
   final HistoryController history;
+  final WatchController? watch;
   final QueueStore? queueStore;
   final void Function(String title, String body)? notify;
   final void Function(String path) open;
@@ -101,6 +108,7 @@ class BiliApp extends StatelessWidget {
         downloader: downloader,
         settings: settings,
         history: history,
+        watch: watch ?? WatchController(),
         queueStore: queueStore,
         restoredTasks: restoredTasks,
         notify: notify,

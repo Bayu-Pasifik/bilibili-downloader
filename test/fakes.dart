@@ -8,7 +8,7 @@ import 'package:bilibili_downloader/services/ytdlp_service.dart';
 class FakeAnalyzer implements Analyzer {
   FakeAnalyzer([this.info, this.error]);
 
-  final VideoInfo? info;
+  VideoInfo? info;
   final YtDlpException? error;
 
   @override

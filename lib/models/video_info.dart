@@ -28,6 +28,7 @@ class VideoInfo {
     this.thumbnailUrl,
     this.duration,
     this.batch = false,
+    this.collection = false,
   });
 
   /// Gabungan beberapa link yang ditempel sekaligus.
@@ -142,6 +143,9 @@ class VideoInfo {
   final List<VideoPart> parts;
   final bool batch;
 
+  /// Dipaksa sebagai koleksi, walau videonya tinggal satu.
+  final bool collection;
+
   /// Resolusi yang tersedia (sisi terpendek, sehingga video vertikal
   /// 1080x1920 tetap disebut 1080p), dari yang tertinggi.
   final List<int> heights;
@@ -187,6 +191,32 @@ class VideoInfo {
     return (kbps * 125 * seconds).round();
   }
 
+  /// Koleksi berisi video yang belum ada di [known]; null bila tidak ada.
+  VideoInfo? without(Set<String> known, String Function(String url) key) {
+    final fresh = [
+      for (final part in parts)
+        if (!known.contains(key(part.url))) part,
+    ];
+    if (fresh.isEmpty) return null;
+    return VideoInfo(
+      id: id,
+      title: title,
+      uploader: uploader,
+      thumbnailUrl: thumbnailUrl,
+      heights: heights,
+      collection: true,
+      parts: [
+        for (final (i, part) in fresh.indexed)
+          VideoPart(
+            index: i + 1,
+            title: part.title,
+            url: part.url,
+            duration: part.duration,
+          ),
+      ],
+    );
+  }
+
   /// Playlist tidak membawa format dan thumbnail; diambil dari part pertama.
   VideoInfo withDetailsFrom(VideoInfo firstPart) => VideoInfo(
     id: id,
@@ -204,6 +234,7 @@ class VideoInfo {
   /// alamat yang sama dan hanya berbeda `?p=`.
   bool get separate =>
       batch ||
+      collection ||
       {for (final part in parts) Uri.tryParse(part.url)?.path}.length > 1;
 
   static String _fallbackTitle(String url, int index) {

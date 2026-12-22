@@ -9,6 +9,7 @@ import '../controllers/analyze_controller.dart';
 import '../controllers/history_controller.dart';
 import '../controllers/queue_controller.dart';
 import '../controllers/settings_controller.dart';
+import '../controllers/watch_controller.dart';
 import '../models/download_task.dart';
 import '../models/history_entry.dart';
 import '../models/video_info.dart';
@@ -31,6 +32,7 @@ import '../widgets/url_bar.dart';
 import '../widgets/video_card.dart';
 import 'history_screen.dart';
 import 'settings_screen.dart';
+import 'watch_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -39,6 +41,7 @@ class HomeScreen extends StatefulWidget {
     required this.downloader,
     required this.settings,
     required this.history,
+    required this.watch,
     this.queueStore,
     this.notify,
     this.open = openPath,
@@ -50,6 +53,7 @@ class HomeScreen extends StatefulWidget {
   final Downloader downloader;
   final SettingsController settings;
   final HistoryController history;
+  final WatchController watch;
   final QueueStore? queueStore;
   final void Function(String title, String body)? notify;
   final void Function(String path) open;
@@ -235,6 +239,17 @@ class _HomeScreenState extends State<HomeScreen> {
     if (url != null) await _analyze.analyze(url);
   }
 
+  Future<void> _openWatch() async {
+    final found = await Navigator.push<NewVideos>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            WatchScreen(controller: widget.watch, analyzer: widget.analyzer),
+      ),
+    );
+    if (found != null) _analyze.show(found.url, found.info);
+  }
+
   /// Video hasil analisis yang filenya sudah ada menurut riwayat.
   int _downloadedCount(VideoInfo info) {
     final known = {
@@ -266,13 +281,15 @@ class _HomeScreenState extends State<HomeScreen> {
             codec: settings.codec.sort,
           );
     if (!await _enoughSpace(outputDir, needed ?? 0)) return;
+    await widget.watch.markKnown(_analyze.link, parts);
     for (final part in parts) {
       _queue.add(
         url: part.url,
-        title: info.parts.length == 1
-            ? info.title
-            : info.separate
+        // Koleksi didahulukan: satu video barunya bukan berjudul koleksi.
+        title: info.separate
             ? part.title
+            : info.parts.length == 1
+            ? info.title
             : '${info.title} - ${part.title}',
         quality: quality,
         extras: extras,
@@ -331,6 +348,11 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('Bilibili Downloader'),
         actions: [
           IconButton(
+            tooltip: 'Pantauan',
+            icon: const Icon(Icons.visibility),
+            onPressed: _openWatch,
+          ),
+          IconButton(
             tooltip: 'Riwayat',
             icon: const Icon(Icons.history),
             onPressed: _openHistory,
@@ -357,6 +379,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _queue,
           widget.settings,
           widget.history,
+          widget.watch,
         ]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
@@ -516,6 +539,12 @@ class _HomeScreenState extends State<HomeScreen> {
           key: ValueKey(info),
           info: info,
           downloaded: _downloadedCount(info),
+          onWatch:
+              info.separate &&
+                  !info.batch &&
+                  widget.watch.find(_analyze.link) == null
+              ? () => widget.watch.add(_analyze.link, info)
+              : null,
           codec: widget.settings.settings.codec.sort,
           onDownload: _download,
           defaultHeight: widget.settings.settings.maxHeight,

@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:bilibili_downloader/controllers/history_controller.dart';
 import 'package:bilibili_downloader/controllers/settings_controller.dart';
+import 'package:bilibili_downloader/controllers/watch_controller.dart';
 import 'package:bilibili_downloader/main.dart';
 import 'package:bilibili_downloader/models/download_task.dart';
 import 'package:bilibili_downloader/models/settings.dart';
@@ -54,6 +55,7 @@ void main() {
 
   BiliApp app({
     HistoryController? history,
+    WatchController? watch,
     SettingsController? settings,
     QueueStore? queueStore,
     List<DownloadTask> restored = const [],
@@ -67,6 +69,7 @@ void main() {
       downloader: engine,
       settings: settings,
       history: history ?? HistoryController(),
+      watch: watch,
       queueStore: queueStore,
       restoredTasks: restored,
       notify: notify,
@@ -473,6 +476,36 @@ void main() {
       '-of', 'csv=p=0', path,
     ]);
     expect(double.parse('${probe.stdout}'.trim()), closeTo(15, 1));
+  });
+
+  testWidgets('koleksi asli dipantau, disimpan, dan video barunya dicek', (
+    tester,
+  ) async {
+    const season =
+        'https://space.bilibili.com/470842117/lists/8284753?type=season';
+    final file = File('${dir.path}/watch.json');
+    final watch = WatchController(file: file);
+    await tester.pumpWidget(app(watch: watch));
+    await tester.enterText(find.byType(TextField), season);
+    await tester.tap(find.text('Analisis'));
+    await waitFor(tester, find.text('Pantau'));
+    await tester.tap(find.text('Pantau'));
+    await tester.pumpAndSettle();
+
+    final saved = (await WatchController.load(file)).items.single;
+    expect(saved.url, season);
+    expect(saved.known.length, greaterThan(1));
+    // Satu video dilupakan agar terhitung baru.
+    watch.items.single.known.remove(watch.items.single.known.first);
+
+    await tester.tap(find.byTooltip('Pantauan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cek video baru'));
+    await waitFor(tester, find.text('Download'));
+    expect(
+      find.text('Video multi-part diunduh semua part-nya.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
