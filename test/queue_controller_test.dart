@@ -135,4 +135,27 @@ void main() {
     queue.clearFinished();
     expect(queue.tasks.map((t) => t.url), ['a']);
   });
+
+  test('jeda, simpan, lalu lanjutkan', () async {
+    final downloader = FakeDownloader();
+    final queue = QueueController(downloader, maxActive: 1);
+    for (final url in ['a', 'b']) {
+      queue.add(
+        url: url,
+        title: url,
+        quality: const Quality.video(),
+        outputDir: 'o',
+      );
+    }
+    final first = queue.tasks.first;
+    await queue.pause(first);
+    await Future<void>.delayed(Duration.zero);
+    expect(first.status, DownloadStatus.paused);
+    // Yang antre menggantikan tempatnya.
+    expect(downloader.handles.map((h) => h.task.url), ['a', 'b']);
+    final restored = DownloadTask.fromJson(first.toJson(), id: 9)!;
+    expect(restored.status, DownloadStatus.paused);
+    queue.retry(first);
+    expect(first.status, DownloadStatus.queued);
+  });
 }

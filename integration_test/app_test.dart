@@ -157,6 +157,32 @@ void main() {
     await waitFor(tester, find.text('Selesai'), count: 2);
   });
 
+  testWidgets('jeda lalu lanjutkan sampai selesai', (tester) async {
+    await tester.pumpWidget(
+      app(
+        restored: [
+          DownloadTask(
+            id: 1,
+            url: video,
+            title: 'Jeda',
+            quality: const Quality.video(360),
+            outputDir: dir.path,
+          ),
+        ],
+      ),
+    );
+    await waitFor(tester, find.textContaining('%'));
+    await tester.tap(find.text('Jeda'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Dijeda'), findsOneWidget);
+    final running = await Process.run('tasklist', []);
+    expect(running.stdout, isNot(contains('yt-dlp.exe')));
+
+    await tester.tap(find.text('Lanjutkan'));
+    await waitFor(tester, find.text('Selesai'));
+    expect(dir.listSync().where((f) => f.path.endsWith('.mp4')), hasLength(1));
+  });
+
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));
     await store.save([

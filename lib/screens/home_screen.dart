@@ -231,6 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
         key: ValueKey(task.id),
         task: task,
         onCancel: () => _queue.cancel(task),
+        onPause: () => _queue.pause(task),
         onRetry: () => _queue.retry(task),
         onOpenFolder: () => widget.open(task.outputDir),
         onOpenFile: () => widget.open(task.filePath!),

@@ -61,7 +61,9 @@ class QueueController extends ChangeNotifier {
           t.quality == quality &&
           t.outputDir == outputDir &&
           t.extras == extras &&
-          (t.status == DownloadStatus.queued || t.isActive),
+          (t.status == DownloadStatus.queued ||
+              t.status == DownloadStatus.paused ||
+              t.isActive),
     );
     if (duplicate) return;
     tasks.add(
@@ -79,8 +81,20 @@ class QueueController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> cancel(DownloadTask task) async {
+  /// Proses dihentikan; file parsial dipakai lagi saat dilanjutkan.
+  Future<void> pause(DownloadTask task) async {
     if (task.status != DownloadStatus.queued && !task.isActive) return;
+    task.status = DownloadStatus.paused;
+    notifyListeners();
+    await _handles[task.id]?.cancel();
+  }
+
+  Future<void> cancel(DownloadTask task) async {
+    if (task.status != DownloadStatus.queued &&
+        task.status != DownloadStatus.paused &&
+        !task.isActive) {
+      return;
+    }
     task.status = DownloadStatus.cancelled;
     notifyListeners();
     await _handles[task.id]?.cancel();
@@ -102,12 +116,15 @@ class QueueController extends ChangeNotifier {
       for (final t in tasks)
         if (t.status == DownloadStatus.queued ||
             t.status == DownloadStatus.failed ||
+            t.status == DownloadStatus.paused ||
             t.isActive)
           t,
     ];
     // Progress memicu notify terus-menerus; tulis hanya bila daftar berubah.
     final signature = [
-      for (final t in unfinished) '${t.id}${t.status == DownloadStatus.failed}',
+      for (final t in unfinished)
+        '${t.id}${t.status == DownloadStatus.failed}'
+            '${t.status == DownloadStatus.paused}',
     ].join(',');
     if (signature == _saved) return;
     _saved = signature;
@@ -141,6 +158,7 @@ class QueueController extends ChangeNotifier {
 
   void retry(DownloadTask task) {
     if (task.status != DownloadStatus.failed &&
+        task.status != DownloadStatus.paused &&
         task.status != DownloadStatus.cancelled) {
       return;
     }

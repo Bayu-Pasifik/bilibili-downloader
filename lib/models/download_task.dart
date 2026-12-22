@@ -27,7 +27,15 @@ typedef Extras = ({bool subtitles, bool danmaku});
 
 const Extras noExtras = (subtitles: false, danmaku: false);
 
-enum DownloadStatus { queued, downloading, merging, done, failed, cancelled }
+enum DownloadStatus {
+  queued,
+  downloading,
+  merging,
+  paused,
+  done,
+  failed,
+  cancelled,
+}
 
 class DownloadTask {
   DownloadTask({
@@ -69,6 +77,7 @@ class DownloadTask {
           ..status = DownloadStatus.failed
           ..errorMessage = message is String ? message : 'Download gagal.';
       }
+      if (json['paused'] == true) task.status = DownloadStatus.paused;
       return task;
     }
     return null;
@@ -84,6 +93,7 @@ class DownloadTask {
     'danmaku': extras.danmaku,
     'allParts': allParts,
     'failed': status == DownloadStatus.failed,
+    'paused': status == DownloadStatus.paused,
     'errorMessage': errorMessage,
   };
 

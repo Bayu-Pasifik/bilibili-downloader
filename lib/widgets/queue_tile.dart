@@ -9,6 +9,7 @@ class QueueTile extends StatelessWidget {
     super.key,
     required this.task,
     required this.onCancel,
+    required this.onPause,
     required this.onRetry,
     required this.onOpenFolder,
     required this.onOpenFile,
@@ -17,6 +18,7 @@ class QueueTile extends StatelessWidget {
 
   final DownloadTask task;
   final VoidCallback onCancel;
+  final VoidCallback onPause;
   final VoidCallback onRetry;
   final VoidCallback onOpenFolder;
   final VoidCallback onOpenFile;
@@ -33,6 +35,7 @@ class QueueTile extends StatelessWidget {
       if (task.eta case final eta?) 'sisa ${formatDuration(eta)}',
     ].join('  '),
     DownloadStatus.merging => 'Menggabungkan...',
+    DownloadStatus.paused => 'Dijeda',
     DownloadStatus.done => 'Selesai',
     DownloadStatus.failed => 'Gagal: ${task.errorMessage}',
     DownloadStatus.cancelled => 'Dibatalkan',
@@ -68,6 +71,11 @@ class QueueTile extends StatelessWidget {
               DownloadStatus.queued ||
               DownloadStatus.downloading ||
               DownloadStatus.merging => [
+                TextButton(onPressed: onPause, child: const Text('Jeda')),
+                TextButton(onPressed: onCancel, child: const Text('Batal')),
+              ],
+              DownloadStatus.paused => [
+                TextButton(onPressed: onRetry, child: const Text('Lanjutkan')),
                 TextButton(onPressed: onCancel, child: const Text('Batal')),
               ],
               DownloadStatus.done => [
