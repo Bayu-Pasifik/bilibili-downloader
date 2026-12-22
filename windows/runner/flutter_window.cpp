@@ -2,6 +2,7 @@
 
 #include <optional>
 
+#include "disk_space.h"
 #include "flutter/generated_plugin_registrant.h"
 #include "text_drop.h"
 
@@ -41,7 +42,15 @@ bool FlutterWindow::OnCreate() {
              std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
                  result) {
         const auto* enabled = std::get_if<bool>(call.arguments());
-        if (call.method_name() == "setTray" && enabled) {
+        const auto* path = std::get_if<std::string>(call.arguments());
+        if (call.method_name() == "freeSpace" && path) {
+          const auto bytes = FreeSpace(*path);
+          if (bytes >= 0) {
+            result->Success(flutter::EncodableValue(bytes));
+          } else {
+            result->Success();
+          }
+        } else if (call.method_name() == "setTray" && enabled) {
           tray_.set_enabled(GetHandle(), *enabled);
           result->Success();
         } else {

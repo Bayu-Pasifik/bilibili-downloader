@@ -13,6 +13,7 @@ import '../models/download_task.dart';
 import '../models/history_entry.dart';
 import '../models/video_info.dart';
 import '../services/app_updater.dart';
+import '../services/disk_space.dart';
 import '../services/folder_name.dart';
 import '../services/open_path.dart';
 import '../services/queue_store.dart';
@@ -22,6 +23,7 @@ import '../services/url_validator.dart';
 import '../services/ytdlp_service.dart';
 import '../widgets/dependency_banner.dart';
 import '../widgets/error_detail.dart';
+import '../widgets/format.dart';
 import '../widgets/queue_tile.dart';
 import '../widgets/url_bar.dart';
 import '../widgets/video_card.dart';
@@ -181,17 +183,26 @@ class _HomeScreenState extends State<HomeScreen> {
     return info.parts.where((p) => known.contains(videoKey(p.url))).length;
   }
 
-  void _download(
+  Future<void> _download(
     VideoInfo info,
     List<VideoPart> parts,
     Quality quality,
     Extras extras,
-  ) {
+  ) async {
     final settings = widget.settings.settings;
     // Gabungan beberapa link bukan satu koleksi.
     final outputDir = settings.collectionFolder && info.separate && !info.batch
         ? p.join(settings.outputDir, folderName(info.title))
         : settings.outputDir;
+    final needed = info.separate
+        ? null
+        : info.estimateBytes(
+            parts,
+            audioOnly: quality.audioOnly,
+            maxHeight: quality.maxHeight,
+            codec: settings.codec.sort,
+          );
+    if (!await _enoughSpace(outputDir, needed ?? 0)) return;
     for (final part in parts) {
       _queue.add(
         url: part.url,
@@ -210,6 +221,33 @@ class _HomeScreenState extends State<HomeScreen> {
         outputDir: outputDir,
       );
     }
+  }
+
+  Future<bool> _enoughSpace(String folder, int needed) async {
+    final free = await freeSpace(folder);
+    if (free == null || free >= needed + spaceMargin) return true;
+    if (!mounted) return false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Ruang disk hampir habis'),
+        content: Text(
+          'Sisa ${formatSize(free)} di folder tujuan'
+          '${needed > 0 ? ', perkiraan unduhan ${formatSize(needed)}' : ''}.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Tetap unduh'),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
   }
 
   @override

@@ -8,6 +8,7 @@ import 'package:bilibili_downloader/controllers/settings_controller.dart';
 import 'package:bilibili_downloader/main.dart';
 import 'package:bilibili_downloader/models/download_task.dart';
 import 'package:bilibili_downloader/models/settings.dart';
+import 'package:bilibili_downloader/services/disk_space.dart';
 import 'package:bilibili_downloader/services/engine.dart';
 import 'package:bilibili_downloader/services/notifier.dart';
 import 'package:bilibili_downloader/services/queue_store.dart';
@@ -324,6 +325,16 @@ void main() {
     final actual =
         File(history.entries.single.filePath).lengthSync() / (1 << 20);
     expect(actual, closeTo(estimate, estimate * 0.15), reason: shown);
+  });
+
+  testWidgets('Windows melaporkan sisa ruang disk', (tester) async {
+    final free = await freeSpace('${dir.path}/belum/ada 狗');
+    final ps = await Process.run('powershell', [
+      '-NoProfile',
+      '-Command',
+      '(Get-PSDrive ${dir.path[0]}).Free',
+    ]);
+    expect(free, closeTo(int.parse('${ps.stdout}'.trim()), 200 << 20));
   });
 
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {

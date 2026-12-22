@@ -5,6 +5,7 @@ import 'package:bilibili_downloader/models/settings.dart';
 import 'package:bilibili_downloader/models/video_info.dart';
 import 'package:bilibili_downloader/services/binary_locator.dart';
 import 'package:bilibili_downloader/services/text_drop.dart';
+import 'package:bilibili_downloader/services/tray.dart';
 import 'package:bilibili_downloader/services/ytdlp_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +41,39 @@ Future<void> analyze(WidgetTester tester, String input) async {
 }
 
 void main() {
+  // Tanpa ini jawaban kanal native tidak pernah tiba di dalam uji.
+  setUp(
+    () => TestWidgetsFlutterBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(windowChannel, (_) async => null),
+  );
+
+  testWidgets('disk hampir penuh ditanyakan dulu', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      windowChannel,
+      (call) async => call.method == 'freeSpace' ? 1024 : null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        windowChannel,
+        null,
+      ),
+    );
+    final downloader = FakeDownloader();
+    await tester.pumpWidget(app(FakeAnalyzer(sampleInfo), downloader));
+    await analyze(tester, 'BV1TtUdzGEH1');
+    await tester.tap(find.text('Download'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(downloader.handles, isEmpty);
+    await tester.tap(find.text('Download'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tetap unduh'));
+    // Progress bar antrean beranimasi terus, jadi tidak pakai settle.
+    await tester.pump(const Duration(seconds: 1));
+    expect(downloader.handles, hasLength(1));
+  });
+
   testWidgets('menampilkan layar awal', (tester) async {
     await tester.pumpWidget(app(FakeAnalyzer()));
 
