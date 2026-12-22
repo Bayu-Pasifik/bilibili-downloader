@@ -1,0 +1,28 @@
+/// Menerjemahkan stderr yt-dlp ke pesan untuk pengguna.
+String describeError(String stderr) {
+  final text = stderr.toLowerCase();
+  bool has(String pattern) => RegExp(pattern).hasMatch(text);
+
+  // Urutan penting: pesan spesifik dicek lebih dulu.
+  if (has('geo restriction|not available from your location')) {
+    return 'Video dibatasi di wilayahmu.';
+  }
+  if (has('deleted or geo-restricted')) {
+    return 'Video sudah dihapus atau dibatasi di wilayahmu.';
+  }
+  if (has('premium|login required|log ?in|cookies')) {
+    return 'Video ini butuh login atau akun premium.';
+  }
+  if (has('unsupported url')) return 'Link ini tidak didukung.';
+  if (has('http error (403|412|429)')) {
+    return 'Permintaan ditolak Bilibili. Tunggu sebentar lalu coba lagi.';
+  }
+  if (has('no space left|not enough space|errno 28')) return 'Disk penuh.';
+  if (has('failed to resolve|timed out|connection|getaddrinfo|network')) {
+    return 'Gagal terhubung. Periksa koneksi internet.';
+  }
+  if (has('permission denied|access is denied')) {
+    return 'Tidak bisa menulis ke folder tujuan.';
+  }
+  return 'Download gagal. Lihat detail untuk pesan aslinya.';
+}
