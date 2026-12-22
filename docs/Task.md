@@ -39,7 +39,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 
 ## Fase 4: Perapian
 
-- [ ] **T15** Uji manual sesuai DESIGN bagian 10, perbaiki temuan.
+- [x] **T15** Uji manual sesuai DESIGN bagian 10, perbaiki temuan.
 - [ ] **T16** Nama aplikasi, ikon, ukuran jendela minimum.
 - [ ] **T17** README: cara pasang dependensi, menjalankan, dan build.
 - [ ] **T18** `flutter build windows --release`, coba `.exe` hasilnya.
@@ -61,3 +61,9 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - Entry multi-part dari `--flat-playlist` hanya berisi URL, tanpa judul. Part dilabeli "P1", "P2", dan seterusnya.
 - Playlist tidak membawa thumbnail maupun durasi; keduanya diambil dari analisis part pertama.
 - Video terhapus dan dibatasi wilayah bisa menghasilkan pesan yang sama.
+
+**T15 (22 Desember 2026, uji di Windows 11 dengan `.exe` debug)**
+
+- Lolos: link tidak valid, analisis video biasa dan multi-part, dua download bersamaan dengan progress, batal, tutup jendela saat download (tidak ada `yt-dlp`/`ffmpeg` tersisa), audio MP3 sampai selesai, halaman Pengaturan.
+- Ditemukan dan diperbaiki: video vertikal tampil sebagai "1920p"; resolusi sekarang dihitung dari sisi terpendek.
+- Belum diuji manual: tombol "Buka folder" dan dialog pilih folder/file.
