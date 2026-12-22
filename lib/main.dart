@@ -11,6 +11,7 @@ import 'models/download_task.dart';
 import 'screens/home_screen.dart';
 import 'services/engine.dart';
 import 'services/history_store.dart';
+import 'services/notifier.dart';
 import 'services/queue_store.dart';
 import 'services/settings_store.dart';
 import 'services/ytdlp_service.dart';
@@ -32,6 +33,8 @@ Future<void> main() async {
   final engine = Engine(settings);
   final queueStore = QueueStore(File(p.join(support.path, 'queue.json')));
   final restoredTasks = await queueStore.load();
+  final notifier = Notifier();
+  await notifier.setup();
   runApp(
     BiliApp(
       analyzer: engine,
@@ -40,6 +43,7 @@ Future<void> main() async {
       history: history,
       queueStore: queueStore,
       restoredTasks: restoredTasks,
+      notify: notifier.show,
     ),
   );
 }
@@ -52,6 +56,7 @@ class BiliApp extends StatelessWidget {
     required this.settings,
     required this.history,
     this.queueStore,
+    this.notify,
     this.restoredTasks = const [],
   });
 
@@ -60,6 +65,7 @@ class BiliApp extends StatelessWidget {
   final SettingsController settings;
   final HistoryController history;
   final QueueStore? queueStore;
+  final void Function(String title, String body)? notify;
   final List<DownloadTask> restoredTasks;
 
   @override
@@ -75,6 +81,7 @@ class BiliApp extends StatelessWidget {
         history: history,
         queueStore: queueStore,
         restoredTasks: restoredTasks,
+        notify: notify,
       ),
     );
   }

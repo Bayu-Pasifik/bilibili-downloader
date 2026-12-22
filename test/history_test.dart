@@ -40,7 +40,12 @@ void main() {
   test('hanya download yang selesai dilaporkan', () async {
     final downloader = FakeDownloader();
     final done = <DownloadTask>[];
-    final queue = QueueController(downloader, onDone: done.add);
+    final failed = <DownloadTask>[];
+    final queue = QueueController(
+      downloader,
+      onDone: done.add,
+      onFailed: failed.add,
+    );
     for (final url in ['1', '2']) {
       queue.add(
         url: url,
@@ -53,5 +58,7 @@ void main() {
     await queue.cancel(queue.tasks[1]);
     await Future<void>.delayed(Duration.zero);
     expect(done.map((t) => t.filePath), ['file']);
+    // Yang dibatalkan bukan kegagalan.
+    expect(failed, isEmpty);
   });
 }

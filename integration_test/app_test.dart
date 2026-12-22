@@ -9,6 +9,7 @@ import 'package:bilibili_downloader/main.dart';
 import 'package:bilibili_downloader/models/download_task.dart';
 import 'package:bilibili_downloader/models/settings.dart';
 import 'package:bilibili_downloader/services/engine.dart';
+import 'package:bilibili_downloader/services/notifier.dart';
 import 'package:bilibili_downloader/services/queue_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -28,6 +29,17 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   late Directory dir;
 
+  testWidgets('Windows menampilkan notifikasi', (tester) async {
+    final notifier = Notifier();
+    await notifier.setup();
+    var shown = false;
+    await notifier.show('Uji', 'Notifikasi', onShow: () => shown = true);
+    for (var i = 0; i < 20 && !shown; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(shown, isTrue);
+  });
+
   setUp(() => dir = Directory.systemTemp.createTempSync('bili_app'));
   tearDown(() => dir.deleteSync(recursive: true));
 
@@ -35,6 +47,7 @@ void main() {
     HistoryController? history,
     QueueStore? queueStore,
     List<DownloadTask> restored = const [],
+    void Function(String, String)? notify,
   }) {
     final settings = SettingsController(Settings(outputDir: dir.path));
     final engine = Engine(settings);
@@ -45,6 +58,7 @@ void main() {
       history: history ?? HistoryController(),
       queueStore: queueStore,
       restoredTasks: restored,
+      notify: notify,
     );
   }
 
@@ -60,15 +74,18 @@ void main() {
       ),
     ]);
     final history = HistoryController();
+    final notices = <String>[];
     await tester.pumpWidget(
       app(
         history: history,
         queueStore: store,
         restored: await store.load(),
+        notify: (title, _) => notices.add(title),
       ),
     );
     await waitFor(tester, find.text('Selesai'));
     expect(File(history.entries.single.filePath).existsSync(), isTrue);
     expect(await store.load(), isEmpty);
+    expect(notices, ['Download selesai']);
   });
 }

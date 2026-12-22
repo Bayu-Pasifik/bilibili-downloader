@@ -28,6 +28,7 @@ class HomeScreen extends StatefulWidget {
     required this.settings,
     required this.history,
     this.queueStore,
+    this.notify,
     this.restoredTasks = const [],
   });
 
@@ -36,6 +37,7 @@ class HomeScreen extends StatefulWidget {
   final SettingsController settings;
   final HistoryController history;
   final QueueStore? queueStore;
+  final void Function(String title, String body)? notify;
   final List<DownloadTask> restoredTasks;
 
   @override
@@ -49,13 +51,20 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.downloader,
     store: widget.queueStore,
     restored: widget.restoredTasks,
-    onDone: (task) => widget.history.add(
-      HistoryEntry(
-        title: task.title,
-        filePath: task.filePath!,
-        quality: task.quality.label,
-        finishedAt: DateTime.now(),
-      ),
+    onDone: (task) {
+      widget.notify?.call('Download selesai', task.title);
+      widget.history.add(
+        HistoryEntry(
+          title: task.title,
+          filePath: task.filePath!,
+          quality: task.quality.label,
+          finishedAt: DateTime.now(),
+        ),
+      );
+    },
+    onFailed: (task) => widget.notify?.call(
+      'Download gagal',
+      '${task.title}: ${task.errorMessage}',
     ),
   );
   late final AppLifecycleListener _lifecycle;

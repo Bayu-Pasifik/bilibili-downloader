@@ -12,6 +12,7 @@ class QueueController extends ChangeNotifier {
     this._downloader, {
     this.maxActive = 2,
     this.onDone,
+    this.onFailed,
     this.store,
     List<DownloadTask> restored = const [],
   }) {
@@ -29,6 +30,7 @@ class QueueController extends ChangeNotifier {
   final Downloader _downloader;
   final int maxActive;
   final void Function(DownloadTask task)? onDone;
+  final void Function(DownloadTask task)? onFailed;
 
   final List<DownloadTask> tasks = [];
   final Map<int, DownloadHandle> _handles = {};
@@ -154,6 +156,7 @@ class QueueController extends ChangeNotifier {
           ..status = DownloadStatus.failed
           ..errorMessage = e is YtDlpException ? e.message : 'Download gagal.'
           ..errorDetail = e is YtDlpException ? e.detail : '$e';
+        onFailed?.call(task);
       }
     }
     _handles.remove(task.id);
