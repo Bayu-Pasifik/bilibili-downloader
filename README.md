@@ -9,6 +9,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 - Video multi-part: pilih part yang mau diunduh
 - Subtitle (`.srt`, butuh login) dan danmaku (`.xml`, belum dikonversi) sebagai file terpisah
 - Antrean dengan progress, batal, dan ulangi (maksimal 2 bersamaan)
+- Riwayat download yang tersimpan antar sesi
 - Folder tujuan dan kualitas bawaan bisa diatur
 - Login lewat file `cookies.txt` atau Firefox (Pengaturan)
 

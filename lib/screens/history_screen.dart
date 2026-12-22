@@ -1,0 +1,97 @@
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+
+import '../controllers/history_controller.dart';
+import '../models/history_entry.dart';
+
+class HistoryScreen extends StatelessWidget {
+  const HistoryScreen({super.key, required this.controller});
+
+  final HistoryController controller;
+
+  Future<void> _confirmClear(BuildContext context) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hapus semua riwayat?'),
+        content: const Text('File yang sudah diunduh tidak ikut dihapus.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) await controller.clear();
+  }
+
+  static String _date(DateTime t) {
+    String two(int n) => '$n'.padLeft(2, '0');
+    return '${t.year}-${two(t.month)}-${two(t.day)} '
+        '${two(t.hour)}:${two(t.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Riwayat'),
+          actions: [
+            if (controller.entries.isNotEmpty)
+              IconButton(
+                tooltip: 'Hapus semua',
+                icon: const Icon(Icons.delete_sweep),
+                onPressed: () => _confirmClear(context),
+              ),
+          ],
+        ),
+        body: controller.entries.isEmpty
+            ? const Center(child: Text('Belum ada download yang selesai.'))
+            : ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: controller.entries.length,
+                itemBuilder: (context, index) =>
+                    _tile(controller.entries[index]),
+              ),
+      ),
+    );
+  }
+
+  Widget _tile(HistoryEntry entry) {
+    final exists = File(entry.filePath).existsSync();
+    return ListTile(
+      title: Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        [
+          entry.quality,
+          _date(entry.finishedAt),
+          if (!exists) 'file sudah dipindah atau dihapus',
+        ].join(' - '),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton(
+            onPressed: () =>
+                Process.run('explorer.exe', [p.dirname(entry.filePath)]),
+            child: const Text('Buka folder'),
+          ),
+          IconButton(
+            tooltip: 'Hapus dari riwayat',
+            icon: const Icon(Icons.close),
+            onPressed: () => controller.remove(entry),
+          ),
+        ],
+      ),
+    );
+  }
+}

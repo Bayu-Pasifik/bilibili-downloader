@@ -7,10 +7,11 @@ import '../services/progress_parser.dart';
 import '../services/ytdlp_service.dart';
 
 class QueueController extends ChangeNotifier {
-  QueueController(this._downloader, {this.maxActive = 2});
+  QueueController(this._downloader, {this.maxActive = 2, this.onDone});
 
   final Downloader _downloader;
   final int maxActive;
+  final void Function(DownloadTask task)? onDone;
 
   final List<DownloadTask> tasks = [];
   final Map<int, DownloadHandle> _handles = {};
@@ -94,6 +95,7 @@ class QueueController extends ChangeNotifier {
           ..status = DownloadStatus.done
           ..percent = 1
           ..filePath = path;
+        onDone?.call(task);
       }
     } on Object catch (e) {
       // Tugas yang dibatalkan atau diulang tidak ditandai gagal.

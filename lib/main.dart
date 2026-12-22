@@ -5,9 +5,11 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'app/theme.dart';
+import 'controllers/history_controller.dart';
 import 'controllers/settings_controller.dart';
 import 'screens/home_screen.dart';
 import 'services/engine.dart';
+import 'services/history_store.dart';
 import 'services/settings_store.dart';
 import 'services/ytdlp_service.dart';
 
@@ -20,8 +22,20 @@ Future<void> main() async {
     defaultOutputDir: downloads!.path,
   );
   final settings = SettingsController(await store.load(), store: store);
+  final historyStore = HistoryStore(File(p.join(support.path, 'history.json')));
+  final history = HistoryController(
+    entries: await historyStore.load(),
+    store: historyStore,
+  );
   final engine = Engine(settings);
-  runApp(BiliApp(analyzer: engine, downloader: engine, settings: settings));
+  runApp(
+    BiliApp(
+      analyzer: engine,
+      downloader: engine,
+      settings: settings,
+      history: history,
+    ),
+  );
 }
 
 class BiliApp extends StatelessWidget {
@@ -30,11 +44,13 @@ class BiliApp extends StatelessWidget {
     required this.analyzer,
     required this.downloader,
     required this.settings,
+    required this.history,
   });
 
   final Analyzer analyzer;
   final Downloader downloader;
   final SettingsController settings;
+  final HistoryController history;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +63,7 @@ class BiliApp extends StatelessWidget {
         analyzer: analyzer,
         downloader: downloader,
         settings: settings,
+        history: history,
       ),
     );
   }

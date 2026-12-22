@@ -48,7 +48,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 
 - [x] Cookies/login
 - [x] Subtitle dan danmaku
-- [ ] Riwayat download
+- [x] Riwayat download
 - [ ] Update `yt-dlp` dari aplikasi
 - [ ] Installer dengan binary bawaan
 

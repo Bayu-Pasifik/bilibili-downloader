@@ -4,9 +4,11 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/analyze_controller.dart';
+import '../controllers/history_controller.dart';
 import '../controllers/queue_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../models/download_task.dart';
+import '../models/history_entry.dart';
 import '../models/video_info.dart';
 import '../services/ytdlp_service.dart';
 import '../widgets/dependency_banner.dart';
@@ -14,6 +16,7 @@ import '../widgets/error_detail.dart';
 import '../widgets/queue_tile.dart';
 import '../widgets/url_bar.dart';
 import '../widgets/video_card.dart';
+import 'history_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -22,11 +25,13 @@ class HomeScreen extends StatefulWidget {
     required this.analyzer,
     required this.downloader,
     required this.settings,
+    required this.history,
   });
 
   final Analyzer analyzer;
   final Downloader downloader;
   final SettingsController settings;
+  final HistoryController history;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -35,7 +40,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final _analyze = AnalyzeController(widget.analyzer);
 
-  late final _queue = QueueController(widget.downloader);
+  late final _queue = QueueController(
+    widget.downloader,
+    onDone: (task) => widget.history.add(
+      HistoryEntry(
+        title: task.title,
+        filePath: task.filePath!,
+        quality: task.quality.label,
+        finishedAt: DateTime.now(),
+      ),
+    ),
+  );
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -83,6 +98,16 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Bilibili Downloader'),
         actions: [
+          IconButton(
+            tooltip: 'Riwayat',
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => HistoryScreen(controller: widget.history),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Pengaturan',
             icon: const Icon(Icons.settings),

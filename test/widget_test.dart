@@ -1,3 +1,4 @@
+import 'package:bilibili_downloader/controllers/history_controller.dart';
 import 'package:bilibili_downloader/controllers/settings_controller.dart';
 import 'package:bilibili_downloader/main.dart';
 import 'package:bilibili_downloader/models/settings.dart';
@@ -22,6 +23,7 @@ BiliApp app(
   Downloader? downloader,
   SettingsController? controller,
 ]) => BiliApp(
+  history: HistoryController(),
   analyzer: analyzer,
   downloader: downloader ?? FakeDownloader(),
   settings: controller ?? settings(),

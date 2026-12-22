@@ -67,6 +67,8 @@ Catatan:
 - Nilai `NA` pada progress diperlakukan sebagai tidak diketahui.
 - Batal memakai `taskkill /PID <pid> /T /F` agar `ffmpeg` turunan ikut berhenti. File `.part` dibiarkan supaya bisa dilanjutkan.
 
+Riwayat download selesai disimpan di `history.json` (maksimal 200, terbaru di depan).
+
 ## 5. Pencarian binary
 
 Urutan: path manual di Pengaturan, folder `bin/` di sebelah `.exe`, `PATH`, lalu alias WinGet.
