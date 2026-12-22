@@ -26,7 +26,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 - Riwayat download yang tersimpan antar sesi dan bisa dicari
 - Folder tujuan dan kualitas bawaan bisa diatur
 - Cek dan pasang versi baru dari Pengaturan (hanya versi installer)
-- Login lewat file `cookies.txt` atau Firefox (Pengaturan)
+- Login dengan QR, file `cookies.txt`, atau Firefox (Pengaturan)
 
 ## Persiapan
 

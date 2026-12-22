@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:bilibili_downloader/models/download_task.dart';
 import 'package:bilibili_downloader/models/settings.dart';
+import 'package:bilibili_downloader/services/bili_login.dart';
 import 'package:bilibili_downloader/services/binary_locator.dart';
 import 'package:bilibili_downloader/services/progress_parser.dart';
 import 'package:bilibili_downloader/services/ytdlp_service.dart';
@@ -257,6 +258,28 @@ void main() {
     },
     skip: !_live,
     timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test('login QR: kode dibuat dan menunggu dipindai', () async {
+    final login = BiliLogin();
+    final code = await login.create();
+    expect(code.url, contains(code.key));
+    expect((await login.poll(code.key)).state, LoginState.waiting);
+  }, skip: !_live);
+
+  test(
+    'yt-dlp membaca cookies buatan aplikasi',
+    () async {
+      final file = File('${out.path}/cookies.txt')
+        ..writeAsStringSync(cookiesText([Cookie('SESSDATA', 'a%2Cb*c')]));
+      final result = await Process.run(service.ytdlpPath, [
+        '--cookies', file.path, '--simulate', single, //
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      expect('${result.stderr}', isNot(contains('skipping cookie')));
+    },
+    skip: !_live,
+    timeout: const Timeout(Duration(minutes: 2)),
   );
 
   test(

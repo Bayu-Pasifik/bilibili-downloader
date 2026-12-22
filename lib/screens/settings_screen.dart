@@ -2,12 +2,15 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import '../controllers/settings_controller.dart';
 import '../models/settings.dart';
 import '../services/app_updater.dart';
+import '../services/bili_login.dart';
 import '../services/updater.dart';
 import '../widgets/app_update_tile.dart';
+import '../widgets/qr_login_dialog.dart';
 
 enum _Login { none, file, firefox }
 
@@ -52,6 +55,29 @@ class SettingsScreen extends StatelessWidget {
     return file?.path;
   }
 
+  /// Sesi hasil login QR; hanya ada bila pengaturan disimpan ke disk.
+  File? get _qrCookies => switch (controller.store) {
+    final store? => File(
+      p.join(store.file.parent.path, 'bilibili-cookies.txt'),
+    ),
+    null => null,
+  };
+
+  Future<void> _loginWithQr(BuildContext context, File file) async {
+    final cookies = await showDialog<List<Cookie>>(
+      context: context,
+      builder: (_) => QrLoginDialog(login: BiliLogin()),
+    );
+    if (cookies == null) return;
+    await saveCookies(file, cookies);
+    await controller.update(
+      controller.settings.copyWith(
+        cookiesFile: () => file.path,
+        firefoxCookies: false,
+      ),
+    );
+  }
+
   Future<void> _setLogin(_Login login) async {
     String? path;
     if (login == _Login.file) {
@@ -69,6 +95,11 @@ class SettingsScreen extends StatelessWidget {
         firefoxCookies: login == _Login.firefox,
       ),
     );
+    // Keluar berarti sesi hasil login QR ikut dibuang.
+    final own = _qrCookies;
+    if (own != null && own.path != path && await own.exists()) {
+      await own.delete();
+    }
   }
 
   @override
@@ -238,6 +269,19 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: (value) => _setLogin(value!),
                 ),
               ),
+              if (_qrCookies case final file?)
+                ListTile(
+                  title: const Text('Login dengan QR'),
+                  subtitle: Text(
+                    s.cookiesFile == file.path
+                        ? 'Sudah login. Pilih "Tanpa login" untuk keluar.'
+                        : 'Pindai dengan aplikasi Bilibili di ponsel',
+                  ),
+                  trailing: OutlinedButton(
+                    onPressed: () => _loginWithQr(context, file),
+                    child: const Text('Tampilkan QR'),
+                  ),
+                ),
               _BinaryTile(
                 name: 'yt-dlp',
                 path: controller.ytdlpPath,
