@@ -42,7 +42,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [x] **T15** Uji manual sesuai DESIGN bagian 10, perbaiki temuan.
 - [x] **T16** Nama aplikasi, ikon, ukuran jendela minimum.
 - [x] **T17** README: cara pasang dependensi, menjalankan, dan build.
-- [ ] **T18** `flutter build windows --release`, coba `.exe` hasilnya.
+- [x] **T18** `flutter build windows --release`, coba `.exe` hasilnya.
 
 ## Fase 5: v1.1 (setelah MVP disetujui)
 
@@ -66,4 +66,8 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 
 - Lolos: link tidak valid, analisis video biasa dan multi-part, dua download bersamaan dengan progress, batal, tutup jendela saat download (tidak ada `yt-dlp`/`ffmpeg` tersisa), audio MP3 sampai selesai, halaman Pengaturan.
 - Ditemukan dan diperbaiki: video vertikal tampil sebagai "1920p"; resolusi sekarang dihitung dari sisi terpendek.
-- Belum diuji manual: tombol "Buka folder" dan dialog pilih folder/file.
+- Belum diuji manual: dialog pilih folder/file.
+
+**T18 (22 Desember 2026)**
+
+- `.exe` release: analisis `b23.tv`, unduhan 1080p (1908x1080, H.264 + AAC), dan "Buka folder" berhasil.

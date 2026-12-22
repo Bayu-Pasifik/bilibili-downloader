@@ -1,10 +1,10 @@
 # PRD: Bilibili Downloader
 
-Status: draf, menunggu persetujuan. Tanggal: 22 Desember 2026.
+Status: MVP (v1.0) selesai dibangun. Tanggal: 22 Desember 2026.
 
 ## 1. Latar belakang
 
-Project saat ini masih template counter bawaan Flutter (`lib/main.dart`). Belum ada fitur download sama sekali, jadi "membenahi" di sini berarti membangun aplikasinya dari awal di atas project yang sudah ada.
+Saat dokumen ini dibuat, project masih template counter bawaan Flutter. Belum ada fitur download sama sekali, jadi "membenahi" di sini berarti membangun aplikasinya dari awal di atas project yang sudah ada.
 
 ## 2. Tujuan
 

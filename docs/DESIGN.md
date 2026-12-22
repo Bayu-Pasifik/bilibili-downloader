@@ -27,7 +27,7 @@ test/              satu file test per parser/service
 
 ## 3. Model data
 
-- `VideoInfo`: id, title, uploader, thumbnailUrl, duration, `List<VideoPart>`, `List<int> heights`.
+- `VideoInfo`: id, title, uploader, thumbnailUrl, duration, `List<VideoPart>`, `List<int> heights` (sisi terpendek).
 - `VideoPart`: index, title, url, duration.
 - `DownloadTask`: id, url, title, quality, outputDir, status, percent, speed, eta, filePath, errorMessage.
 - `status`: `queued -> downloading -> merging -> done`, atau `failed` / `cancelled`.
@@ -48,7 +48,7 @@ Untuk video multi-part, hasilnya berupa playlist tanpa daftar format. Daftar res
 
 ```
 yt-dlp --ignore-config --encoding utf-8 --newline --no-playlist
-  -f "bv*[height<=H]+ba/b[height<=H]" -S "vcodec:h264" --merge-output-format mp4
+  -f "bv*+ba/b" -S "res:H,vcodec:h264" --merge-output-format mp4
   --ffmpeg-location <dir> -P <outputDir> -o "%(title).150B [%(id)s].%(ext)s" --windows-filenames
   --progress --progress-template "download:PROG|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s"
   --print "after_move:FILE|%(filepath)s"
@@ -59,6 +59,7 @@ yt-dlp --ignore-config --encoding utf-8 --newline --no-playlist
 
 Catatan:
 
+- `res` adalah sisi terpendek video, sehingga video vertikal 1080x1920 dihitung 1080p.
 - Video dan audio diunduh terpisah, jadi persentase kembali ke 0 untuk stream kedua. Parser menampilkan tahap "Video" lalu "Audio".
 - Baris `[Merger]` mengubah status menjadi `merging`.
 - Nilai `NA` pada progress diperlakukan sebagai tidak diketahui.
@@ -66,7 +67,7 @@ Catatan:
 
 ## 5. Pencarian binary
 
-Urutan: path manual di Pengaturan, folder `bin/` di sebelah `.exe`, lalu `PATH`. Kondisi mesin saat ini: `ffmpeg` 9.0 sudah ada, `yt-dlp` belum terpasang.
+Urutan: path manual di Pengaturan, folder `bin/` di sebelah `.exe`, `PATH`, lalu alias WinGet.
 
 ## 6. Penanganan error
 
