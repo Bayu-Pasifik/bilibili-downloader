@@ -5,3 +5,7 @@ const windowChannel = OptionalMethodChannel('bilibili/window');
 
 Future<void> setMinimizeToTray(bool enabled) =>
     windowChannel.invokeMethod<void>('setTray', enabled);
+
+/// Progress keseluruhan di ikon taskbar; null menghilangkannya.
+Future<bool?> setTaskbarProgress(double? fraction) =>
+    windowChannel.invokeMethod<bool>('setProgress', fraction ?? -1.0);

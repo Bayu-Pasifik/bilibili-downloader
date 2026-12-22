@@ -12,6 +12,7 @@ import 'package:bilibili_downloader/services/disk_space.dart';
 import 'package:bilibili_downloader/services/engine.dart';
 import 'package:bilibili_downloader/services/notifier.dart';
 import 'package:bilibili_downloader/services/queue_store.dart';
+import 'package:bilibili_downloader/services/tray.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -335,6 +336,12 @@ void main() {
       '(Get-PSDrive ${dir.path[0]}).Free',
     ]);
     expect(free, closeTo(int.parse('${ps.stdout}'.trim()), 200 << 20));
+  });
+
+  testWidgets('taskbar menerima progress', (tester) async {
+    await tester.pumpWidget(app());
+    expect(await setTaskbarProgress(0.6), isTrue);
+    expect(await setTaskbarProgress(null), isTrue);
   });
 
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {

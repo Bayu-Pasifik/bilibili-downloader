@@ -90,6 +90,19 @@ void main() {
     expect(downloader.handles.last.task.url, 'd');
   });
 
+  test('progress gabungan antrean', () async {
+    expect(queue.progress, isNull);
+    for (final url in ['a', 'b', 'c']) {
+      add(url);
+    }
+    downloader.handles.first.completer.complete('a.mp4');
+    await pumpEventQueue();
+    downloader.handles[1].emit(const ProgressEvent(percent: 0.5));
+    expect(queue.progress, closeTo(0.5, 0.001));
+    await queue.cancelAll();
+    expect(queue.progress, isNull);
+  });
+
   test('tugas ganda diabaikan', () {
     add('a');
     add('a');

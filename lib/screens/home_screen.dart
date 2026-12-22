@@ -119,6 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _queue.tasks;
     widget.settings.addListener(_applySettings);
+    _queue.addListener(_showProgress);
     setMinimizeToTray(widget.settings.settings.minimizeToTray);
     // Menutup jendela tidak boleh meninggalkan yt-dlp dan ffmpeg hidup.
     _checkClipboard();
@@ -154,6 +155,17 @@ class _HomeScreenState extends State<HomeScreen> {
       _offered = null;
     });
     if (analyze) _analyze.analyze(links);
+  }
+
+  int _percent = -1;
+
+  void _showProgress() {
+    final progress = _queue.progress;
+    // Hanya dikirim bila angka bulatnya berubah.
+    final percent = progress == null ? -1 : (progress * 100).floor();
+    if (percent == _percent) return;
+    _percent = percent;
+    setTaskbarProgress(progress);
   }
 
   void _applySettings() {

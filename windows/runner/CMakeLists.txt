@@ -10,6 +10,7 @@ add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "disk_space.cpp"
   "main.cpp"
+  "taskbar_progress.cpp"
   "single_instance.cpp"
   "text_drop.cpp"
   "tray.cpp"

@@ -168,6 +168,26 @@ class QueueController extends ChangeNotifier {
     super.notifyListeners();
   }
 
+  /// Kemajuan 0..1 seluruh antrean, atau null bila tidak ada yang berjalan.
+  double? get progress {
+    if (!tasks.any((t) => t.isActive)) return null;
+    var total = 0.0;
+    var count = 0;
+    for (final task in tasks) {
+      final part = switch (task.status) {
+        DownloadStatus.done => 1.0,
+        DownloadStatus.queued => 0.0,
+        DownloadStatus.downloading ||
+        DownloadStatus.merging => task.percent ?? 0.0,
+        _ => null,
+      };
+      if (part == null) continue;
+      total += part;
+      count++;
+    }
+    return total / count;
+  }
+
   /// Tetangga sesama antre ke arah [step] (-1 atau 1), atau -1.
   int _neighbor(DownloadTask task, int step) {
     for (

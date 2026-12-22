@@ -4,6 +4,7 @@
 
 #include "disk_space.h"
 #include "flutter/generated_plugin_registrant.h"
+#include "taskbar_progress.h"
 #include "text_drop.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -43,6 +44,12 @@ bool FlutterWindow::OnCreate() {
                  result) {
         const auto* enabled = std::get_if<bool>(call.arguments());
         const auto* path = std::get_if<std::string>(call.arguments());
+        const auto* fraction = std::get_if<double>(call.arguments());
+        if (call.method_name() == "setProgress" && fraction) {
+          result->Success(flutter::EncodableValue(
+              SetTaskbarProgress(GetHandle(), *fraction)));
+          return;
+        }
         if (call.method_name() == "freeSpace" && path) {
           const auto bytes = FreeSpace(*path);
           if (bytes >= 0) {
