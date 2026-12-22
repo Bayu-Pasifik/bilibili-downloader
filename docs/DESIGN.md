@@ -88,18 +88,14 @@ Tombol "Perbarui" di Pengaturan menjalankan `yt-dlp -U`. Untuk pemasangan WinGet
 
 ## 8. Desain UI
 
-Satu layar utama, lebar minimum sekitar 800 px, Material 3, mengikuti tema terang/gelap sistem.
+Satu layar utama, lebar minimum sekitar 800 px, Material 3. Satu tema saja: **putih dan pink**, tidak mengikuti mode gelap sistem.
 
-**Warna dasar: pink** (`#FB7299`, pink khas Bilibili). Dipakai sebagai `seedColor` di `ColorScheme.fromSeed`, sehingga latar, kartu, app bar, tombol, dan progress bar bernuansa pink, bukan hanya aksen.
-
-| Peran | Tema terang | Tema gelap |
-|-------|-------------|------------|
-| Utama (tombol, progress bar) | `#FB7299` | `#FB7299` |
-| Latar layar | `#FFF5F8` | `#1F1418` |
-| Kartu | `#FFE4EC` | `#2E1D23` |
-| Teks di atas pink | `#3E0018` | `#3E0018` |
-
-Teks di atas tombol pink memakai warna gelap karena teks putih di atas `#FB7299` kurang kontras.
+| Peran | Warna |
+|-------|-------|
+| App bar, tombol, progress bar | `#E8467C`, teks putih |
+| Latar dan kartu | putih, kartu bergaris tepi `#FFC2D4` |
+| Chip terpilih | `#FFE8EF` |
+| Teks | `#2B2B2B` |
 
 ```
 +--------------------------------------------------------------+

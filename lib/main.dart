@@ -57,8 +57,7 @@ class BiliApp extends StatelessWidget {
     return MaterialApp(
       title: 'Bilibili Downloader',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      theme: buildTheme(),
       home: HomeScreen(
         analyzer: analyzer,
         downloader: downloader,
