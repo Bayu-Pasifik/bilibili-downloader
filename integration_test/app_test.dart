@@ -184,11 +184,20 @@ void main() {
     expect(File(history.entries.single.filePath).existsSync(), isTrue);
     expect(await store.load(), isEmpty);
     expect(notices, ['Download selesai']);
+    expect(find.text('Bersihkan yang selesai'), findsOneWidget);
 
     await tester.tap(find.text('Buka'));
     await tester.tap(find.byTooltip('Riwayat'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Buka').last);
     expect(opened, List.filled(2, history.entries.single.filePath));
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bersihkan yang selesai'));
+    await tester.pumpAndSettle();
+    expect(find.text('Antrean'), findsNothing);
+    // Membersihkan antrean tidak menghapus file.
+    expect(File(history.entries.single.filePath).existsSync(), isTrue);
   });
 }

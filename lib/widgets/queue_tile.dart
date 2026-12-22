@@ -12,6 +12,7 @@ class QueueTile extends StatelessWidget {
     required this.onRetry,
     required this.onOpenFolder,
     required this.onOpenFile,
+    required this.onRemove,
   });
 
   final DownloadTask task;
@@ -19,6 +20,7 @@ class QueueTile extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback onOpenFolder;
   final VoidCallback onOpenFile;
+  final VoidCallback onRemove;
 
   String get _statusText => switch (task.status) {
     DownloadStatus.queued => 'Menunggu giliran',
@@ -61,28 +63,36 @@ class QueueTile extends StatelessWidget {
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
-          children: switch (task.status) {
-            DownloadStatus.queued ||
-            DownloadStatus.downloading ||
-            DownloadStatus.merging => [
-              TextButton(onPressed: onCancel, child: const Text('Batal')),
-            ],
-            DownloadStatus.done => [
-              TextButton(onPressed: onOpenFile, child: const Text('Buka')),
-              TextButton(
-                onPressed: onOpenFolder,
-                child: const Text('Buka folder'),
-              ),
-            ],
-            DownloadStatus.failed || DownloadStatus.cancelled => [
-              if (detail != null && detail.isNotEmpty)
+          children: [
+            ...switch (task.status) {
+              DownloadStatus.queued ||
+              DownloadStatus.downloading ||
+              DownloadStatus.merging => [
+                TextButton(onPressed: onCancel, child: const Text('Batal')),
+              ],
+              DownloadStatus.done => [
+                TextButton(onPressed: onOpenFile, child: const Text('Buka')),
                 TextButton(
-                  onPressed: () => showErrorDetail(context, detail),
-                  child: const Text('Detail'),
+                  onPressed: onOpenFolder,
+                  child: const Text('Buka folder'),
                 ),
-              TextButton(onPressed: onRetry, child: const Text('Ulangi')),
-            ],
-          },
+              ],
+              DownloadStatus.failed || DownloadStatus.cancelled => [
+                if (detail != null && detail.isNotEmpty)
+                  TextButton(
+                    onPressed: () => showErrorDetail(context, detail),
+                    child: const Text('Detail'),
+                  ),
+                TextButton(onPressed: onRetry, child: const Text('Ulangi')),
+              ],
+            },
+            if (!task.isActive && task.status != DownloadStatus.queued)
+              IconButton(
+                tooltip: 'Hapus dari antrean',
+                icon: const Icon(Icons.close),
+                onPressed: onRemove,
+              ),
+          ],
         ),
       ),
     );

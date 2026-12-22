@@ -120,6 +120,25 @@ class QueueController extends ChangeNotifier {
     super.notifyListeners();
   }
 
+  /// Hanya yang sudah tidak berjalan yang bisa dibuang dari daftar.
+  void remove(DownloadTask task) {
+    if (task.status == DownloadStatus.queued || task.isActive) return;
+    tasks.remove(task);
+    notifyListeners();
+  }
+
+  bool get hasFinished => tasks.any(_finished);
+
+  /// Yang gagal dibiarkan agar bisa diulang.
+  void clearFinished() {
+    tasks.removeWhere(_finished);
+    notifyListeners();
+  }
+
+  static bool _finished(DownloadTask task) =>
+      task.status == DownloadStatus.done ||
+      task.status == DownloadStatus.cancelled;
+
   void retry(DownloadTask task) {
     if (task.status != DownloadStatus.failed &&
         task.status != DownloadStatus.cancelled) {

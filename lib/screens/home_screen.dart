@@ -214,7 +214,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Widget> _queueList(BuildContext context) => [
     const SizedBox(height: 16),
-    Text('Antrean', style: Theme.of(context).textTheme.titleMedium),
+    Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text('Antrean', style: Theme.of(context).textTheme.titleMedium),
+        if (_queue.hasFinished)
+          TextButton(
+            onPressed: _queue.clearFinished,
+            child: const Text('Bersihkan yang selesai'),
+          ),
+      ],
+    ),
     const SizedBox(height: 8),
     for (final task in _queue.tasks)
       QueueTile(
@@ -224,6 +234,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onRetry: () => _queue.retry(task),
         onOpenFolder: () => widget.open(task.outputDir),
         onOpenFile: () => widget.open(task.filePath!),
+        onRemove: () => _queue.remove(task),
       ),
   ];
 

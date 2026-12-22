@@ -116,4 +116,23 @@ void main() {
     queue.maxActive = 1;
     expect(queue.tasks.where((t) => t.isActive), hasLength(3));
   });
+
+  test('hapus dan bersihkan hanya yang sudah berhenti', () async {
+    final downloader = FakeDownloader();
+    final queue = QueueController(downloader, maxActive: 1);
+    for (final url in ['a', 'b']) {
+      queue.add(
+        url: url,
+        title: url,
+        quality: const Quality.video(),
+        outputDir: 'o',
+      );
+    }
+    queue.remove(queue.tasks.first);
+    queue.remove(queue.tasks.last);
+    expect(queue.tasks, hasLength(2));
+    await queue.cancel(queue.tasks.last);
+    queue.clearFinished();
+    expect(queue.tasks.map((t) => t.url), ['a']);
+  });
 }
