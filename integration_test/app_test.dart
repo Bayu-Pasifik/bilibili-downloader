@@ -223,6 +223,25 @@ void main() {
     await waitFor(tester, find.text('Selesai'), count: 2);
   });
 
+  testWidgets('host yang tidak bisa dihubungi dicoba ulang', (tester) async {
+    await tester.pumpWidget(
+      app(
+        restored: [
+          DownloadTask(
+            id: 1,
+            url: 'https://nonexistent.invalid/video',
+            title: 'Putus',
+            quality: const Quality.audio(),
+            outputDir: dir.path,
+          ),
+        ],
+      ),
+    );
+    await waitFor(tester, find.textContaining('mencoba lagi (1/2)'));
+    await waitFor(tester, find.textContaining('mencoba lagi (2/2)'));
+    await waitFor(tester, find.textContaining('Gagal: Gagal terhubung'));
+  });
+
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));
     await store.save([

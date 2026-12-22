@@ -113,6 +113,10 @@ class DownloadTask {
 
   DownloadStatus status = DownloadStatus.queued;
 
+  /// Percobaan ulang otomatis yang sudah dilakukan, dan yang sedang ditunggu.
+  int attempts = 0;
+  bool waiting = false;
+
   /// 0..1, atau null bila ukuran belum diketahui.
   double? percent;
   double? speed;

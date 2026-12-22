@@ -1,5 +1,6 @@
 import 'package:bilibili_downloader/controllers/queue_controller.dart';
 import 'package:bilibili_downloader/models/download_task.dart';
+import 'package:bilibili_downloader/services/error_mapper.dart';
 import 'package:bilibili_downloader/services/progress_parser.dart';
 import 'package:bilibili_downloader/services/ytdlp_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,6 +60,20 @@ void main() {
     expect(queue.tasks.map((t) => t.status).toSet(), {
       DownloadStatus.cancelled,
     });
+  });
+
+  test('gangguan jaringan diulang otomatis, lalu menyerah', () async {
+    queue = QueueController(downloader, retryDelay: Duration.zero);
+    add('a');
+    final task = queue.tasks.single;
+    for (var i = 0; i < 3; i++) {
+      downloader.handles.last.completer.completeError(
+        YtDlpException(describeError('connection reset')),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect(downloader.handles, hasLength(3));
+    expect(task.status, DownloadStatus.failed);
   });
 
   test('tugas ganda diabaikan', () {

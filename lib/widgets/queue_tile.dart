@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../controllers/queue_controller.dart';
 import '../models/download_task.dart';
 import 'error_detail.dart';
 import 'format.dart';
@@ -25,7 +26,11 @@ class QueueTile extends StatelessWidget {
   final VoidCallback onRemove;
 
   String get _statusText => switch (task.status) {
-    DownloadStatus.queued => 'Menunggu giliran',
+    DownloadStatus.queued =>
+      task.waiting
+          ? 'Koneksi terganggu, mencoba lagi '
+                '(${task.attempts}/${QueueController.maxAttempts})...'
+          : 'Menunggu giliran',
     DownloadStatus.downloading => [
       if (task.part case final part? when (task.partCount ?? 1) > 1)
         'Part $part/${task.partCount}',

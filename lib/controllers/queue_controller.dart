@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/download_task.dart';
+import '../services/error_mapper.dart';
 import '../services/progress_parser.dart';
 import '../services/queue_store.dart';
 import '../services/ytdlp_service.dart';
@@ -12,6 +13,7 @@ class QueueController extends ChangeNotifier {
     this._downloader, {
     this._maxActive = 2,
     this.onDone,
+    this.retryDelay = const Duration(seconds: 10),
     this.onFailed,
     this.store,
     List<DownloadTask> restored = const [],
@@ -38,6 +40,12 @@ class QueueController extends ChangeNotifier {
     _pump();
     notifyListeners();
   }
+
+  static const maxAttempts = 2;
+
+  /// Jeda sebelum percobaan ulang pertama; yang kedua dua kalinya.
+  final Duration retryDelay;
+  final Map<int, Timer> _timers = {};
 
   final void Function(DownloadTask task)? onDone;
   final void Function(DownloadTask task)? onFailed;
@@ -187,6 +195,8 @@ class QueueController extends ChangeNotifier {
     }
     task
       ..status = DownloadStatus.queued
+      ..attempts = 0
+      ..waiting = false
       ..percent = null
       ..speed = null
       ..eta = null
@@ -195,6 +205,7 @@ class QueueController extends ChangeNotifier {
       ..partCount = null
       ..errorMessage = null
       ..errorDetail = null;
+    _timers.remove(task.id)?.cancel();
     _pump();
     notifyListeners();
   }
@@ -203,7 +214,7 @@ class QueueController extends ChangeNotifier {
     if (_closing) return;
     for (final task in tasks) {
       if (_handles.length >= maxActive) return;
-      if (task.status != DownloadStatus.queued) continue;
+      if (task.status != DownloadStatus.queued || task.waiting) continue;
       // Proses lama dari tugas ini belum selesai berhenti.
       if (_handles.containsKey(task.id)) continue;
       unawaited(_run(task));
@@ -226,16 +237,46 @@ class QueueController extends ChangeNotifier {
     } on Object catch (e) {
       // Tugas yang dibatalkan atau diulang tidak ditandai gagal.
       if (task.isActive) {
-        task
-          ..status = DownloadStatus.failed
-          ..errorMessage = e is YtDlpException ? e.message : 'Download gagal.'
-          ..errorDetail = e is YtDlpException ? e.detail : '$e';
-        onFailed?.call(task);
+        final message = e is YtDlpException ? e.message : 'Download gagal.';
+        if (task.attempts < maxAttempts && isTransientError(message)) {
+          _retryLater(task);
+        } else {
+          task
+            ..status = DownloadStatus.failed
+            ..errorMessage = message
+            ..errorDetail = e is YtDlpException ? e.detail : '$e';
+          onFailed?.call(task);
+        }
       }
     }
     _handles.remove(task.id);
     _pump();
     notifyListeners();
+  }
+
+  void _retryLater(DownloadTask task) {
+    task
+      ..status = DownloadStatus.queued
+      ..attempts += 1
+      ..waiting = true
+      ..percent = null
+      ..speed = null
+      ..eta = null
+      ..stream = 1;
+    _timers[task.id] = Timer(retryDelay * task.attempts, () {
+      _timers.remove(task.id);
+      task.waiting = false;
+      _pump();
+      notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final timer in _timers.values) {
+      timer.cancel();
+    }
+    super.dispose();
   }
 
   void _apply(DownloadTask task, OutputEvent event) {

@@ -1,3 +1,11 @@
+const _networkError = 'Gagal terhubung. Periksa koneksi internet.';
+const _rejected =
+    'Permintaan ditolak Bilibili. Tunggu sebentar lalu coba lagi.';
+
+/// Gangguan sementara yang layak dicoba ulang tanpa campur tangan.
+bool isTransientError(String message) =>
+    message == _networkError || message == _rejected;
+
 /// Menerjemahkan stderr yt-dlp ke pesan untuk pengguna.
 String describeError(String stderr) {
   final text = stderr.toLowerCase();
@@ -22,11 +30,11 @@ String describeError(String stderr) {
   }
   if (has('unsupported url')) return 'Link ini tidak didukung.';
   if (has('http error (403|412|429)')) {
-    return 'Permintaan ditolak Bilibili. Tunggu sebentar lalu coba lagi.';
+    return _rejected;
   }
   if (has('no space left|not enough space|errno 28')) return 'Disk penuh.';
   if (has('failed to resolve|timed out|connection|getaddrinfo|network')) {
-    return 'Gagal terhubung. Periksa koneksi internet.';
+    return _networkError;
   }
   if (has('permission denied|access is denied')) {
     return 'Tidak bisa menulis ke folder tujuan.';
