@@ -11,6 +11,32 @@ VideoInfo load(String name) => VideoInfo.fromJson(
 );
 
 void main() {
+  test('koleksi dibedakan dari multi-part', () {
+    VideoInfo parse(List<String> urls) => VideoInfo.fromJson({
+      'id': 'x',
+      'entries': [
+        for (final url in urls) {'url': url},
+      ],
+    }, url: 'u');
+
+    final collection = parse([
+      'https://www.bilibili.com/video/BV1aaaaaaaaa',
+      'https://www.bilibili.com/video/BV1bbbbbbbbb',
+    ]);
+    expect(collection.separate, isTrue);
+    expect(collection.parts.map((p) => p.title), [
+      'BV1aaaaaaaaa',
+      'BV1bbbbbbbbb',
+    ]);
+
+    final multipart = parse([
+      'https://www.bilibili.com/video/BV1?p=1',
+      'https://www.bilibili.com/video/BV1?p=2',
+    ]);
+    expect(multipart.separate, isFalse);
+    expect(multipart.parts.map((p) => p.title), ['P1', 'P2']);
+  });
+
   test('judul part diambil dari analisis penuh', () {
     const flat = VideoInfo(
       id: 'BV1',

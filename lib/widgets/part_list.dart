@@ -37,7 +37,11 @@ class PartList extends StatelessWidget {
               children: [
                 for (final part in parts)
                   FilterChip(
-                    label: Text(part.title),
+                    label: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 280),
+                      child: Text(part.title, overflow: TextOverflow.ellipsis),
+                    ),
+                    tooltip: part.title,
                     selected: selected.contains(part.index),
                     onSelected: (on) => onChanged(
                       on

@@ -16,6 +16,10 @@ String describeError(String stderr) {
   if (has('premium|login required|log ?in|cookies')) {
     return 'Video ini butuh login atau akun premium.';
   }
+  if (has('blocked by server|rejected by server')) {
+    return 'Permintaan ditolak Bilibili. Tunggu sebentar, atau pakai login '
+        'di Pengaturan.';
+  }
   if (has('unsupported url')) return 'Link ini tidak didukung.';
   if (has('http error (403|412|429)')) {
     return 'Permintaan ditolak Bilibili. Tunggu sebentar lalu coba lagi.';

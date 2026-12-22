@@ -38,6 +38,9 @@ List<String> cookieArgs({String? file, bool firefox = false}) => [
   if (file == null && firefox) ...['--cookies-from-browser', 'firefox'],
 ];
 
+/// Channel bisa berisi ribuan video.
+const maxEntries = 200;
+
 /// yt-dlp mengutip baris cookies yang rusak apa adanya; jangan ditampilkan.
 String redactCookies(String stderr) => stderr
     .split('\n')
@@ -49,6 +52,8 @@ List<String> analyzeArgs(String url, {List<String> cookies = const []}) => [
   ...cookies,
   '-J',
   '--flat-playlist',
+  '--playlist-end',
+  '$maxEntries',
   '--',
   url,
 ];
@@ -133,7 +138,7 @@ class YtDlpService implements Analyzer, Downloader {
 
   @override
   Future<VideoInfo> analyze(String url) async {
-    final info = VideoInfo.fromJson(
+    var info = VideoInfo.fromJson(
       await _json(analyzeArgs(url, cookies: cookies)),
       url: url,
     );
@@ -144,8 +149,9 @@ class YtDlpService implements Analyzer, Downloader {
           await _json(detailArgs(url, cookies: cookies)),
         );
         if (detailed.heights.isNotEmpty) return detailed;
+        info = detailed;
       } on YtDlpException {
-        // Judul part hanya pelengkap; lanjut dengan label P1, P2.
+        // Judul hanya pelengkap; lanjut dengan label sementara.
       }
     }
     final first = info.parts.first.url;

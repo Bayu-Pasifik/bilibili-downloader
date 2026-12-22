@@ -46,7 +46,7 @@ class VideoInfo {
                 index: i + 1,
                 title:
                     (entry as Map<String, dynamic>)['title'] as String? ??
-                    'P${i + 1}',
+                    _fallbackTitle(entry['url'] as String, i),
                 url: entry['url'] as String,
                 duration: _duration(entry['duration']),
               ),
@@ -97,6 +97,21 @@ class VideoInfo {
     thumbnailUrl: thumbnailUrl ?? firstPart.thumbnailUrl,
     duration: duration,
   );
+
+  /// Koleksi dan channel berisi video berbeda; video multi-part berbagi
+  /// alamat yang sama dan hanya berbeda `?p=`.
+  bool get separate =>
+      {for (final part in parts) Uri.tryParse(part.url)?.path}.length > 1;
+
+  static String _fallbackTitle(String url, int index) {
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        uri.queryParameters.containsKey('p') ||
+        uri.pathSegments.isEmpty) {
+      return 'P${index + 1}';
+    }
+    return uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+  }
 
   /// Playlist datar tidak membawa judul; diambil dari analisis penuh, yang
   /// sekaligus membawa format dan thumbnail.

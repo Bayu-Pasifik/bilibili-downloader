@@ -76,6 +76,13 @@ void main() {
   });
 
   test('analisis', () {
-    expect(analyzeArgs('u').sublist(3), ['-J', '--flat-playlist', '--', 'u']);
+    expect(analyzeArgs('u').sublist(3), [
+      '-J',
+      '--flat-playlist',
+      '--playlist-end',
+      '200',
+      '--',
+      'u',
+    ]);
   });
 }

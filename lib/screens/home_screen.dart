@@ -93,9 +93,11 @@ class _HomeScreenState extends State<HomeScreen> {
     for (final part in parts) {
       _queue.add(
         url: part.url,
-        title: info.parts.length > 1
-            ? '${info.title} - ${part.title}'
-            : info.title,
+        title: info.parts.length == 1
+            ? info.title
+            : info.separate
+            ? part.title
+            : '${info.title} - ${part.title}',
         quality: quality,
         extras: extras,
         outputDir: widget.settings.settings.outputDir,
