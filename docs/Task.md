@@ -30,7 +30,7 @@ Verifikasi: semua test lolos memakai fixture dari T0.
 
 - [x] **T9** `analyze_controller`, kolom URL, kartu video (F1, F2).
 - [x] **T10** Daftar part (F3).
-- [ ] **T11** `queue_controller`: batas 2 bersamaan, batal, ulangi (F4, F5) + test.
+- [x] **T11** `queue_controller`: batas 2 bersamaan, batal, ulangi (F4, F5) + test.
 - [ ] **T12** Tampilan antrean.
 - [ ] **T13** Halaman Pengaturan dan `settings_store` (F6).
 - [ ] **T14** Banner dependensi hilang dan keadaan error (F7, F8).

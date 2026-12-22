@@ -1,0 +1,101 @@
+import 'package:bilibili_downloader/controllers/queue_controller.dart';
+import 'package:bilibili_downloader/models/download_task.dart';
+import 'package:bilibili_downloader/services/progress_parser.dart';
+import 'package:bilibili_downloader/services/ytdlp_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fakes.dart';
+
+void main() {
+  late FakeDownloader downloader;
+  late QueueController queue;
+
+  setUp(() {
+    downloader = FakeDownloader();
+    queue = QueueController(downloader);
+  });
+
+  void add(String url) => queue.add(
+    url: url,
+    title: url,
+    quality: const Quality.video(720),
+    outputDir: 'out',
+  );
+
+  test('maksimal dua berjalan, berikutnya menyusul', () async {
+    for (final url in ['a', 'b', 'c']) {
+      add(url);
+    }
+    expect(downloader.handles, hasLength(2));
+    expect(queue.tasks.last.status, DownloadStatus.queued);
+
+    downloader.handles.first.completer.complete('a.mp4');
+    await pumpEventQueue();
+
+    expect(queue.tasks.first.status, DownloadStatus.done);
+    expect(queue.tasks.first.filePath, 'a.mp4');
+    expect(downloader.handles, hasLength(3));
+  });
+
+  test('tugas ganda diabaikan', () {
+    add('a');
+    add('a');
+    expect(queue.tasks, hasLength(1));
+  });
+
+  test('batal lalu ulangi', () async {
+    add('a');
+    final task = queue.tasks.single;
+
+    await queue.cancel(task);
+    await pumpEventQueue();
+    expect(task.status, DownloadStatus.cancelled);
+
+    queue.retry(task);
+    expect(task.status, DownloadStatus.downloading);
+    expect(downloader.handles, hasLength(2));
+  });
+
+  test('ulangi sebelum proses lama berhenti tetap dijalankan lagi', () async {
+    add('a');
+    final task = queue.tasks.single;
+
+    final cancelling = queue.cancel(task);
+    queue.retry(task);
+    await cancelling;
+    await pumpEventQueue();
+
+    expect(task.status, DownloadStatus.downloading);
+    expect(downloader.handles, hasLength(2));
+  });
+
+  test('batal tugas yang masih antre tidak memulainya', () async {
+    for (final url in ['a', 'b', 'c']) {
+      add(url);
+    }
+    await queue.cancel(queue.tasks.last);
+    downloader.handles.first.completer.complete('a.mp4');
+    await pumpEventQueue();
+
+    expect(downloader.handles, hasLength(2));
+  });
+
+  test('progress, stream kedua, penggabungan, dan gagal', () async {
+    add('a');
+    final task = queue.tasks.single;
+    final handle = downloader.handles.single;
+
+    handle.emit(const ProgressEvent(percent: 1));
+    handle.emit(const ProgressEvent(percent: 0.1, speed: 5));
+    expect(task.stream, 2);
+    expect(task.speed, 5);
+
+    handle.emit(const ProcessingEvent());
+    expect(task.status, DownloadStatus.merging);
+
+    handle.completer.completeError(YtDlpException('Disk penuh.', 'x'));
+    await pumpEventQueue();
+    expect(task.status, DownloadStatus.failed);
+    expect(task.errorMessage, 'Disk penuh.');
+  });
+}
