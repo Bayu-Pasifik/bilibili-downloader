@@ -16,6 +16,7 @@ import '../services/app_updater.dart';
 import '../services/folder_name.dart';
 import '../services/open_path.dart';
 import '../services/queue_store.dart';
+import '../services/text_drop.dart';
 import '../services/url_validator.dart';
 import '../services/ytdlp_service.dart';
 import '../widgets/dependency_banner.dart';
@@ -116,6 +117,8 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.settings.addListener(_applyLimit);
     // Menutup jendela tidak boleh meninggalkan yt-dlp dan ffmpeg hidup.
     _checkClipboard();
+    // Link yang diseret dari browser langsung dianalisis.
+    listenForDrops(_analyze.analyze);
     _lifecycle = AppLifecycleListener(
       onResume: _checkClipboard,
       onExitRequested: () async {
@@ -183,6 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    listenForDrops(null);
     widget.settings.removeListener(_applyLimit);
     _lifecycle.dispose();
     _queue.dispose();

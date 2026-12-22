@@ -4,7 +4,9 @@ import 'package:bilibili_downloader/main.dart';
 import 'package:bilibili_downloader/models/settings.dart';
 import 'package:bilibili_downloader/models/video_info.dart';
 import 'package:bilibili_downloader/services/binary_locator.dart';
+import 'package:bilibili_downloader/services/text_drop.dart';
 import 'package:bilibili_downloader/services/ytdlp_service.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -143,5 +145,18 @@ void main() {
       downloader.handles.first.task.outputDir,
       p.join('out', 'Seri_ satu'),
     );
+  });
+
+  testWidgets('link yang diseret langsung dianalisis', (tester) async {
+    await tester.pumpWidget(app(FakeAnalyzer(sampleInfo)));
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      dropChannel.name,
+      dropChannel.codec.encodeMethodCall(
+        const MethodCall('drop', 'https://www.bilibili.com/video/BV1TtUdzGEH1'),
+      ),
+      (_) {},
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Judul contoh'), findsOneWidget);
   });
 }
