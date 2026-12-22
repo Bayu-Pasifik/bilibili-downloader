@@ -85,6 +85,14 @@ void main() {
         out.listSync().where((f) => f.path.endsWith('.danmaku.xml')),
         isNotEmpty,
       );
+      final ass = out.listSync().singleWhere((f) => f.path.endsWith('.ass'));
+      expect(File(ass.path).readAsStringSync(), contains('Dialogue:'));
+      // ffmpeg harus bisa membaca hasilnya.
+      final check = await Process.run(service.ffmpegPath, [
+        '-v', 'error', '-i', ass.path, '-f', 'ass', '-', //
+      ]);
+      expect(check.exitCode, 0, reason: '${check.stderr}');
+      expect(check.stdout, contains('Dialogue:'));
     },
     skip: !_live,
     timeout: const Timeout(Duration(minutes: 3)),

@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../models/download_task.dart';
 import '../models/video_info.dart';
+import 'danmaku_ass.dart';
 import 'error_mapper.dart';
 import 'progress_parser.dart';
 
@@ -198,6 +199,7 @@ class YtDlpService implements Analyzer, Downloader {
         this,
         downloadArgs(task, ffmpegDir: p.dirname(ffmpegPath), cookies: cookies),
         onEvent,
+        danmaku: task.extras.danmaku,
       );
 }
 
@@ -213,11 +215,17 @@ Future<void> killTree(Process process) async {
 }
 
 class _ProcessDownload implements DownloadHandle {
-  _ProcessDownload(this._service, this._args, this._onEvent) {
+  _ProcessDownload(
+    this._service,
+    this._args,
+    this._onEvent, {
+    required this.danmaku,
+  }) {
     result = _run();
   }
 
   final YtDlpService _service;
+  final bool danmaku;
   final List<String> _args;
   final void Function(OutputEvent) _onEvent;
   Process? _process;
@@ -258,6 +266,7 @@ class _ProcessDownload implements DownloadHandle {
     if (path == null) {
       throw YtDlpException('File hasil tidak ditemukan.', detail);
     }
+    if (danmaku) await convertDanmaku(path);
     return path;
   }
 

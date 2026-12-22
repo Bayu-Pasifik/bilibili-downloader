@@ -125,7 +125,7 @@ class _VideoCardState extends State<VideoCard> {
                       ),
                       FilterChip(
                         label: const Text('Danmaku'),
-                        tooltip: 'Komentar berjalan sebagai file .xml',
+                        tooltip: 'Komentar berjalan (.ass, tampil otomatis di VLC/MPV)',
                         selected: _danmaku,
                         onSelected: (value) => setState(() => _danmaku = value),
                       ),
