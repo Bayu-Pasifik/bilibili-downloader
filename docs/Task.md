@@ -11,7 +11,7 @@ Verifikasi: satu file MP4 bervideo dan beraudio berhasil diunduh dari terminal.
 ## Fase 1: Fondasi
 
 - [x] **T1** `git init`, commit kondisi awal.
-- [ ] **T2** Tambah dependensi, buat struktur folder, ganti template counter dengan kerangka aplikasi dan tema.
+- [x] **T2** Tambah dependensi, buat struktur folder, ganti template counter dengan kerangka aplikasi dan tema.
 - [ ] **T3** `url_validator.dart` + test.
 - [ ] **T4** `binary_locator.dart` + test (F7).
 
