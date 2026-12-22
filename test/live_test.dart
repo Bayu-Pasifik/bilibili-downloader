@@ -1,0 +1,72 @@
+// Uji ke Bilibili sungguhan. Jalankan dengan:
+//   flutter test test/live_test.dart --dart-define=LIVE=true
+import 'dart:io';
+
+import 'package:bilibili_downloader/models/download_task.dart';
+import 'package:bilibili_downloader/services/binary_locator.dart';
+import 'package:bilibili_downloader/services/progress_parser.dart';
+import 'package:bilibili_downloader/services/ytdlp_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _live = bool.fromEnvironment('LIVE');
+
+void main() {
+  late YtDlpService service;
+  late Directory out;
+
+  setUpAll(() {
+    if (!_live) return;
+    final locator = BinaryLocator();
+    service = YtDlpService(
+      ytdlpPath: locator.find('yt-dlp')!,
+      ffmpegPath: locator.find('ffmpeg')!,
+    );
+    out = Directory.systemTemp.createTempSync('bili_live');
+  });
+  tearDownAll(() {
+    if (_live) out.deleteSync(recursive: true);
+  });
+
+  DownloadTask task(String url, Quality quality) => DownloadTask(
+    id: 1,
+    url: url,
+    title: 'live',
+    quality: quality,
+    outputDir: out.path,
+  );
+
+  const single = 'https://www.bilibili.com/video/BV1TtUdzGEH1';
+
+  test('analisis multi-part', () async {
+    final info = await service.analyze(
+      'https://www.bilibili.com/video/BV1VJU5ziEed',
+    );
+    expect(info.parts, hasLength(2));
+    expect(info.heights, isNotEmpty);
+  }, skip: !_live);
+
+  test('download video dan audio', () async {
+    for (final quality in [const Quality.video(360), const Quality.audio()]) {
+      final events = <OutputEvent>[];
+      final path = await service
+          .start(task(single, quality), events.add)
+          .result;
+      expect(File(path).lengthSync(), greaterThan(100000), reason: path);
+      expect(events.whereType<ProgressEvent>(), isNotEmpty);
+    }
+  }, skip: !_live, timeout: const Timeout(Duration(minutes: 3)));
+
+  test('batal tidak menyisakan proses', () async {
+    final handle = service.start(
+      task('https://www.bilibili.com/video/BV1EQSFzGEZS', const Quality.video()),
+      (_) {},
+    );
+    final failure = expectLater(handle.result, throwsA(isA<YtDlpException>()));
+    await Future<void>.delayed(const Duration(seconds: 8));
+    await handle.cancel();
+    await failure;
+    final list = await Process.run('tasklist', []);
+    expect(list.stdout, isNot(contains('yt-dlp.exe')));
+    expect(list.stdout, isNot(contains('ffmpeg.exe')));
+  }, skip: !_live, timeout: const Timeout(Duration(minutes: 2)));
+}

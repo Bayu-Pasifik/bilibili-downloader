@@ -22,7 +22,7 @@ Verifikasi: `flutter analyze` dan `flutter test` bersih.
 - [x] **T5** Model data dan parsing JSON metadata + test.
 - [x] **T6** `progress_parser.dart` + test.
 - [x] **T7** `error_mapper.dart` + test (F8).
-- [ ] **T8** `ytdlp_service.dart`: analisis, download, batal + test penyusunan argumen.
+- [x] **T8** `ytdlp_service.dart`: analisis, download, batal + test penyusunan argumen.
 
 Verifikasi: semua test lolos memakai fixture dari T0.
 

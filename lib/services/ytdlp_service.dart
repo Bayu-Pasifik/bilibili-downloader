@@ -1,0 +1,193 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+import '../models/download_task.dart';
+import '../models/video_info.dart';
+import 'error_mapper.dart';
+import 'progress_parser.dart';
+
+class YtDlpException implements Exception {
+  YtDlpException(this.message, [this.detail = '']);
+
+  final String message;
+  final String detail;
+
+  @override
+  String toString() => message;
+}
+
+/// Satu download yang sedang berjalan.
+abstract class DownloadHandle {
+  /// Selesai dengan path file, atau error [YtDlpException].
+  Future<String> get result;
+
+  Future<void> cancel();
+}
+
+abstract class Downloader {
+  DownloadHandle start(DownloadTask task, void Function(OutputEvent) onEvent);
+}
+
+const _baseArgs = ['--ignore-config', '--encoding', 'utf-8'];
+
+List<String> analyzeArgs(String url) => [
+  ..._baseArgs,
+  '-J',
+  '--flat-playlist',
+  '--',
+  url,
+];
+
+List<String> downloadArgs(DownloadTask task, {required String ffmpegDir}) {
+  final quality = task.quality;
+  final filter = quality.maxHeight == null
+      ? ''
+      : '[height<=${quality.maxHeight}]';
+  return [
+    ..._baseArgs,
+    '--newline',
+    '--no-playlist',
+    if (quality.audioOnly) ...[
+      '-f', 'ba', '-x', '--audio-format', 'mp3', //
+    ] else ...[
+      '-f', 'bv*$filter+ba/b$filter',
+      '-S', 'vcodec:h264',
+      '--merge-output-format', 'mp4',
+    ],
+    '--ffmpeg-location', ffmpegDir,
+    '-P', task.outputDir,
+    '-o', '%(title).150B [%(id)s].%(ext)s',
+    '--windows-filenames',
+    '--progress',
+    '--progress-template',
+    'download:PROG|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|'
+        '%(progress.total_bytes_estimate)s|%(progress.speed)s|'
+        '%(progress.eta)s',
+    '--print', 'after_move:FILE|%(filepath)s',
+    '--', task.url,
+  ];
+}
+
+class YtDlpService implements Downloader {
+  YtDlpService({required this.ytdlpPath, required this.ffmpegPath});
+
+  final String ytdlpPath;
+  final String ffmpegPath;
+
+  Future<VideoInfo> analyze(String url) async {
+    final info = await _analyzeOne(url);
+    if (info.heights.isNotEmpty) return info;
+    return info.withDetailsFrom(await _analyzeOne(info.parts.first.url));
+  }
+
+  Future<VideoInfo> _analyzeOne(String url) async {
+    final process = await _spawn(analyzeArgs(url));
+    final stdout = process.stdout.transform(_decoder).join();
+    final stderr = process.stderr.transform(_decoder).join();
+    final code = await process.exitCode.timeout(
+      const Duration(seconds: 90),
+      onTimeout: () async {
+        await killTree(process);
+        throw YtDlpException('Analisis terlalu lama. Coba lagi.');
+      },
+    );
+    final output = await stdout;
+    final errors = await stderr;
+    if (code != 0) throw YtDlpException(describeError(errors), errors);
+    try {
+      return VideoInfo.fromJson(
+        jsonDecode(output) as Map<String, dynamic>,
+        url: url,
+      );
+    } on FormatException catch (e) {
+      throw YtDlpException('Data video tidak bisa dibaca.', e.message);
+    }
+  }
+
+  Future<Process> _spawn(List<String> args) async {
+    try {
+      return await Process.start(ytdlpPath, args);
+    } on ProcessException catch (e) {
+      throw YtDlpException('yt-dlp tidak bisa dijalankan.', e.message);
+    }
+  }
+
+  @override
+  DownloadHandle start(DownloadTask task, void Function(OutputEvent) onEvent) =>
+      _ProcessDownload(
+        this,
+        downloadArgs(task, ffmpegDir: p.dirname(ffmpegPath)),
+        onEvent,
+      );
+}
+
+const _decoder = Utf8Decoder(allowMalformed: true);
+
+/// ffmpeg adalah proses anak yt-dlp, jadi seluruh pohon harus dihentikan.
+Future<void> killTree(Process process) async {
+  if (Platform.isWindows) {
+    await Process.run('taskkill', ['/PID', '${process.pid}', '/T', '/F']);
+  } else {
+    process.kill();
+  }
+}
+
+class _ProcessDownload implements DownloadHandle {
+  _ProcessDownload(this._service, this._args, this._onEvent) {
+    result = _run();
+  }
+
+  final YtDlpService _service;
+  final List<String> _args;
+  final void Function(OutputEvent) _onEvent;
+  Process? _process;
+  bool _cancelled = false;
+
+  @override
+  late final Future<String> result;
+
+  Future<String> _run() async {
+    final process = await _service._spawn(_args);
+    _process = process;
+    if (_cancelled) await killTree(process);
+
+    String? filePath;
+    final errors = <String>[];
+    final stdout = process.stdout
+        .transform(_decoder)
+        .transform(const LineSplitter())
+        .forEach((line) {
+          final event = parseOutputLine(line);
+          if (event is FileEvent) filePath = event.path;
+          if (event != null && !_cancelled) _onEvent(event);
+        });
+    final stderr = process.stderr
+        .transform(_decoder)
+        .transform(const LineSplitter())
+        .forEach((line) {
+          errors.add(line);
+          if (errors.length > 50) errors.removeAt(0);
+        });
+    final code = await process.exitCode;
+    await Future.wait([stdout, stderr]);
+
+    if (_cancelled) throw YtDlpException('Dibatalkan.');
+    final detail = errors.join('\n');
+    if (code != 0) throw YtDlpException(describeError(detail), detail);
+    final path = filePath;
+    if (path == null) {
+      throw YtDlpException('File hasil tidak ditemukan.', detail);
+    }
+    return path;
+  }
+
+  @override
+  Future<void> cancel() async {
+    _cancelled = true;
+    final process = _process;
+    if (process != null) await killTree(process);
+  }
+}
