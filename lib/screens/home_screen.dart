@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import '../controllers/analyze_controller.dart';
 import '../controllers/history_controller.dart';
@@ -11,6 +12,7 @@ import '../models/download_task.dart';
 import '../models/history_entry.dart';
 import '../models/video_info.dart';
 import '../services/app_updater.dart';
+import '../services/folder_name.dart';
 import '../services/open_path.dart';
 import '../services/queue_store.dart';
 import '../services/ytdlp_service.dart';
@@ -127,6 +129,11 @@ class _HomeScreenState extends State<HomeScreen> {
     Quality quality,
     Extras extras,
   ) {
+    final settings = widget.settings.settings;
+    // Gabungan beberapa link bukan satu koleksi.
+    final outputDir = settings.collectionFolder && info.separate && !info.batch
+        ? p.join(settings.outputDir, folderName(info.title))
+        : settings.outputDir;
     for (final part in parts) {
       _queue.add(
         url: part.url,
@@ -142,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
             info.separate &&
             !(Uri.tryParse(part.url)?.queryParameters.containsKey('p') ??
                 false),
-        outputDir: widget.settings.settings.outputDir,
+        outputDir: outputDir,
       );
     }
   }

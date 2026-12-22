@@ -24,6 +24,7 @@ class Settings {
     this.mkv = false,
     this.m4a = false,
     this.namePattern = NamePattern.title,
+    this.collectionFolder = false,
     required this.outputDir,
     this.maxHeight,
     this.ytdlpPath,
@@ -49,6 +50,7 @@ class Settings {
       saveCover: json['saveCover'] == true,
       mkv: json['mkv'] == true,
       m4a: json['m4a'] == true,
+      collectionFolder: json['collectionFolder'] == true,
       namePattern: NamePattern.values.firstWhere(
         (p) => p.name == json['namePattern'],
         orElse: () => NamePattern.title,
@@ -83,6 +85,9 @@ class Settings {
 
   final NamePattern namePattern;
 
+  /// Koleksi dan channel diunduh ke subfolder bernama judulnya.
+  final bool collectionFolder;
+
   /// Resolusi bawaan; null berarti tertinggi.
   final int? maxHeight;
 
@@ -104,6 +109,7 @@ class Settings {
     bool? mkv,
     bool? m4a,
     NamePattern? namePattern,
+    bool? collectionFolder,
     int? Function()? maxHeight,
     String? Function()? ytdlpPath,
     String? Function()? ffmpegPath,
@@ -116,6 +122,7 @@ class Settings {
     mkv: mkv ?? this.mkv,
     m4a: m4a ?? this.m4a,
     namePattern: namePattern ?? this.namePattern,
+    collectionFolder: collectionFolder ?? this.collectionFolder,
     rateLimit: rateLimit != null ? rateLimit() : this.rateLimit,
     maxHeight: maxHeight != null ? maxHeight() : this.maxHeight,
     ytdlpPath: ytdlpPath != null ? ytdlpPath() : this.ytdlpPath,
@@ -132,6 +139,7 @@ class Settings {
     'mkv': mkv,
     'm4a': m4a,
     'namePattern': namePattern.name,
+    'collectionFolder': collectionFolder,
     'maxHeight': maxHeight,
     'ytdlpPath': ytdlpPath,
     'ffmpegPath': ffmpegPath,

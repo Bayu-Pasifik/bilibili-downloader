@@ -179,6 +179,12 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               SwitchListTile(
+                title: const Text('Subfolder per koleksi/channel'),
+                value: s.collectionFolder,
+                onChanged: (value) =>
+                    controller.update(s.copyWith(collectionFolder: value)),
+              ),
+              SwitchListTile(
                 title: const Text('Simpan cover'),
                 subtitle: const Text('Gambar sampul di sebelah hasil download'),
                 value: s.saveCover,

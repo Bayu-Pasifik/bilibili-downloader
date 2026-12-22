@@ -2,10 +2,12 @@ import 'package:bilibili_downloader/controllers/history_controller.dart';
 import 'package:bilibili_downloader/controllers/settings_controller.dart';
 import 'package:bilibili_downloader/main.dart';
 import 'package:bilibili_downloader/models/settings.dart';
+import 'package:bilibili_downloader/models/video_info.dart';
 import 'package:bilibili_downloader/services/binary_locator.dart';
 import 'package:bilibili_downloader/services/ytdlp_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import 'fakes.dart';
 
@@ -107,5 +109,39 @@ void main() {
     await tester.tap(find.text('Detail'));
     await tester.pumpAndSettle();
     expect(find.text('log asli'), findsOneWidget);
+  });
+
+  testWidgets('koleksi masuk subfolder bernama judulnya', (tester) async {
+    const collection = VideoInfo(
+      id: 'c',
+      title: 'Seri: satu',
+      heights: [360],
+      parts: [
+        VideoPart(index: 1, title: 'a', url: 'https://x/video/BV1'),
+        VideoPart(index: 2, title: 'b', url: 'https://x/video/BV2'),
+      ],
+    );
+    final downloader = FakeDownloader();
+    await tester.pumpWidget(
+      app(
+        FakeAnalyzer(collection),
+        downloader,
+        SettingsController(
+          const Settings(outputDir: 'out', collectionFolder: true),
+          locator: BinaryLocator(
+            appDir: 'app',
+            pathVariable: 'bin',
+            exists: (_) => true,
+          ),
+        ),
+      ),
+    );
+    await analyze(tester, 'BV1TtUdzGEH1');
+    await tester.tap(find.text('Download'));
+    await tester.pump();
+    expect(
+      downloader.handles.first.task.outputDir,
+      p.join('out', 'Seri_ satu'),
+    );
   });
 }
