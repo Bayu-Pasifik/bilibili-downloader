@@ -61,6 +61,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [x] Koleksi/seri dan video channel (belum diuji ke Bilibili)
 - [x] Danmaku ke `.ass`
 - [x] Tempel banyak link
+- [x] Semua part video multi-part di koleksi/channel
 
 ## Catatan hasil
 

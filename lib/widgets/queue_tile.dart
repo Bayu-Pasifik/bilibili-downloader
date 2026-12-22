@@ -23,6 +23,8 @@ class QueueTile extends StatelessWidget {
   String get _statusText => switch (task.status) {
     DownloadStatus.queued => 'Menunggu giliran',
     DownloadStatus.downloading => [
+      if (task.part case final part? when (task.partCount ?? 1) > 1)
+        'Part $part/${task.partCount}',
       if (!task.quality.audioOnly) task.stream == 1 ? 'Video' : 'Audio',
       if (task.percent case final percent?) '${(percent * 100).floor()}%',
       if (task.speed case final speed?) formatSpeed(speed),

@@ -3,11 +3,19 @@ sealed class OutputEvent {
 }
 
 class ProgressEvent extends OutputEvent {
-  const ProgressEvent({this.percent, this.speed, this.eta});
+  const ProgressEvent({
+    this.percent,
+    this.speed,
+    this.eta,
+    this.part,
+    this.partCount,
+  });
 
   final double? percent;
   final double? speed;
   final Duration? eta;
+  final int? part;
+  final int? partCount;
 }
 
 /// ffmpeg sedang menggabungkan atau mengonversi.
@@ -28,12 +36,12 @@ OutputEvent? parseOutputLine(String line) {
     return const ProcessingEvent();
   }
   final fields = line.split('|');
-  if (fields.length < 6 || fields.length > 7 || fields.first != 'PROG') {
+  if (fields.length < 6 || fields.length > 9 || fields.first != 'PROG') {
     return null;
   }
   // Progress file subtitle mencapai 100% sebelum video mulai; diabaikan agar
   // video tidak terbaca sebagai stream kedua.
-  if (fields.length == 7 && const {'xml', 'srt'}.contains(fields[6])) {
+  if (fields.length >= 7 && const {'xml', 'srt'}.contains(fields[6])) {
     return null;
   }
 
@@ -43,6 +51,8 @@ OutputEvent? parseOutputLine(String line) {
   ];
   final size = total ?? estimate;
   return ProgressEvent(
+    part: fields.length == 9 ? int.tryParse(fields[7]) : null,
+    partCount: fields.length == 9 ? int.tryParse(fields[8]) : null,
     percent: downloaded == null || size == null || size <= 0
         ? null
         : (downloaded / size).clamp(0.0, 1.0),

@@ -94,6 +94,11 @@ class _VideoCardState extends State<VideoCard> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(subtitle, style: textTheme.bodyMedium),
+                  if (info.separate)
+                    Text(
+                      'Video multi-part diunduh semua part-nya.',
+                      style: textTheme.bodySmall,
+                    ),
                   if (info.parts.length > 1)
                     PartList(
                       parts: info.parts,

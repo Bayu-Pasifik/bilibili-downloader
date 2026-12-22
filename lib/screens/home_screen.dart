@@ -100,6 +100,11 @@ class _HomeScreenState extends State<HomeScreen> {
             : '${info.title} - ${part.title}',
         quality: quality,
         extras: extras,
+        // Entri tanpa ?p= belum dipecah per part.
+        allParts:
+            info.separate &&
+            !(Uri.tryParse(part.url)?.queryParameters.containsKey('p') ??
+                false),
         outputDir: widget.settings.settings.outputDir,
       );
     }

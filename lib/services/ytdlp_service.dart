@@ -80,7 +80,7 @@ List<String> downloadArgs(
     ..._baseArgs,
     ...cookies,
     '--newline',
-    '--no-playlist',
+    task.allParts ? '--yes-playlist' : '--no-playlist',
     if (quality.audioOnly) ...[
       '-f', 'ba', '-x', '--audio-format', 'mp3', //
     ] else ...[
@@ -114,7 +114,8 @@ List<String> downloadArgs(
     '--progress-template',
     'download:PROG|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|'
         '%(progress.total_bytes_estimate)s|%(progress.speed)s|'
-        '%(progress.eta)s|%(info.ext)s',
+        '%(progress.eta)s|%(info.ext)s|'
+        '%(info.playlist_index)s|%(info.n_entries)s',
     '--print',
     'after_move:FILE|%(filepath)s',
     '--',
@@ -239,14 +240,14 @@ class _ProcessDownload implements DownloadHandle {
     _process = process;
     if (_cancelled) await killTree(process);
 
-    String? filePath;
+    final files = <String>[];
     final errors = <String>[];
     final stdout = process.stdout
         .transform(_decoder)
         .transform(const LineSplitter())
         .forEach((line) {
           final event = parseOutputLine(line);
-          if (event is FileEvent) filePath = event.path;
+          if (event is FileEvent) files.add(event.path);
           if (event != null && !_cancelled) _onEvent(event);
         });
     final stderr = process.stderr
@@ -262,12 +263,16 @@ class _ProcessDownload implements DownloadHandle {
     if (_cancelled) throw YtDlpException('Dibatalkan.');
     final detail = redactCookies(errors.join('\n'));
     if (code != 0) throw YtDlpException(describeError(detail), detail);
-    final path = filePath;
-    if (path == null) {
+    if (files.isEmpty) {
       throw YtDlpException('File hasil tidak ditemukan.', detail);
     }
-    if (danmaku) await convertDanmaku(path);
-    return path;
+    if (danmaku) {
+      for (final file in files) {
+        await convertDanmaku(file);
+      }
+    }
+    // Video multi-part menghasilkan banyak file; yang dibuka part pertama.
+    return files.first;
   }
 
   @override

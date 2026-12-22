@@ -42,6 +42,7 @@ class QueueController extends ChangeNotifier {
     required Quality quality,
     required String outputDir,
     Extras extras = noExtras,
+    bool allParts = false,
   }) {
     // Dua proses yang menulis file yang sama akan saling merusak.
     final duplicate = tasks.any(
@@ -61,6 +62,7 @@ class QueueController extends ChangeNotifier {
         quality: quality,
         outputDir: outputDir,
         extras: extras,
+        allParts: allParts,
       ),
     );
     _pump();
@@ -119,6 +121,8 @@ class QueueController extends ChangeNotifier {
       ..speed = null
       ..eta = null
       ..stream = 1
+      ..part = null
+      ..partCount = null
       ..errorMessage = null
       ..errorDetail = null;
     _pump();
@@ -168,6 +172,14 @@ class QueueController extends ChangeNotifier {
     if (!task.isActive) return;
     switch (event) {
       case ProgressEvent(:final percent, :final speed, :final eta):
+        final part = task.allParts ? event.part : null;
+        if (part != null && part != task.part) {
+          task
+            ..part = part
+            ..partCount = event.partCount
+            ..percent = null
+            ..stream = 1;
+        }
         // Persentase turun setelah penuh berarti stream audio dimulai.
         if (percent != null &&
             (task.percent ?? 0) >= 0.999 &&

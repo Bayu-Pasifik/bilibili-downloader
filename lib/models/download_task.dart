@@ -37,6 +37,7 @@ class DownloadTask {
     required this.quality,
     required this.outputDir,
     this.extras = noExtras,
+    this.allParts = false,
   });
 
   /// Yang belum selesai dipulihkan sebagai antre, kecuali yang gagal. Null
@@ -60,6 +61,7 @@ class DownloadTask {
           subtitles: json['subtitles'] == true,
           danmaku: json['danmaku'] == true,
         ),
+        allParts: json['allParts'] == true,
       );
       if (json['failed'] == true) {
         final message = json['errorMessage'];
@@ -80,6 +82,7 @@ class DownloadTask {
     'audioOnly': quality.audioOnly,
     'subtitles': extras.subtitles,
     'danmaku': extras.danmaku,
+    'allParts': allParts,
     'failed': status == DownloadStatus.failed,
     'errorMessage': errorMessage,
   };
@@ -90,6 +93,13 @@ class DownloadTask {
   final Quality quality;
   final String outputDir;
   final Extras extras;
+
+  /// Entri koleksi/channel bisa berupa video multi-part; semua part diambil.
+  final bool allParts;
+
+  /// Part yang sedang berjalan dan jumlahnya; null bila hanya satu video.
+  int? part;
+  int? partCount;
 
   DownloadStatus status = DownloadStatus.queued;
 

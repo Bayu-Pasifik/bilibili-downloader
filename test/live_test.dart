@@ -99,6 +99,37 @@ void main() {
   );
 
   test(
+    'semua part video multi-part diunduh',
+    () async {
+      final dir = Directory('${out.path}/parts')..createSync();
+      final events = <OutputEvent>[];
+      await service
+          .start(
+            DownloadTask(
+              id: 1,
+              url: 'https://www.bilibili.com/video/BV1VJU5ziEed',
+              title: 'live',
+              quality: const Quality.audio(),
+              outputDir: dir.path,
+              allParts: true,
+            ),
+            events.add,
+          )
+          .result;
+      expect(
+        dir.listSync().where((f) => f.path.endsWith('.mp3')),
+        hasLength(2),
+      );
+      expect(
+        events.whereType<ProgressEvent>().map((e) => (e.part, e.partCount)),
+        containsAll([(1, 2), (2, 2)]),
+      );
+    },
+    skip: !_live,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
     'batal tidak menyisakan proses',
     () async {
       final handle = service.start(

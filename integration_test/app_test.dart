@@ -98,6 +98,27 @@ void main() {
     }
   });
 
+  testWidgets('entri multi-part mengunduh semua part', (tester) async {
+    final store = QueueStore(File('${dir.path}/queue.json'));
+    await store.save([
+      DownloadTask(
+        id: 1,
+        url: 'https://www.bilibili.com/video/BV1VJU5ziEed',
+        title: 'Multi-part',
+        quality: const Quality.audio(),
+        outputDir: dir.path,
+        allParts: true,
+      ),
+    ]);
+    final history = HistoryController();
+    await tester.pumpWidget(
+      app(history: history, queueStore: store, restored: await store.load()),
+    );
+    await waitFor(tester, find.text('Selesai'));
+    expect(dir.listSync().where((f) => f.path.endsWith('.mp3')), hasLength(2));
+    expect(File(history.entries.single.filePath).existsSync(), isTrue);
+  });
+
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));
     await store.save([
