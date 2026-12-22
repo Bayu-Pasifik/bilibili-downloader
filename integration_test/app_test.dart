@@ -13,14 +13,19 @@ import 'package:bilibili_downloader/services/notifier.dart';
 import 'package:bilibili_downloader/services/queue_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const video = 'https://www.bilibili.com/video/BV1TtUdzGEH1';
 
 /// Menunggu pekerjaan sungguhan (proses, jaringan) sampai [finder] muncul.
-Future<void> waitFor(WidgetTester tester, Finder finder) async {
+Future<void> waitFor(
+  WidgetTester tester,
+  Finder finder, {
+  int count = 1,
+}) async {
   for (var i = 0; i < 600; i++) {
     await tester.pump(const Duration(milliseconds: 300));
-    if (finder.evaluate().isNotEmpty) return;
+    if (finder.evaluate().length >= count) return;
   }
   fail('Tidak muncul: $finder');
 }
@@ -63,6 +68,35 @@ void main() {
       open: open ?? (_) {},
     );
   }
+
+  testWidgets('dua link ditempel lalu diunduh sekaligus', (tester) async {
+    final history = HistoryController();
+    await tester.pumpWidget(app(history: history));
+    await tester.enterText(
+      find.byType(TextField),
+      '$video\nhttps://www.bilibili.com/en/video/BV1P24y1a7Lt',
+    );
+    await tester.tap(find.text('Analisis'));
+    await waitFor(tester, find.text('2 link'));
+
+    // Kualitas terendah yang tersedia agar uji tidak lama.
+    await tester.tap(find.byType(DropdownButton<Quality>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Audio saja (MP3)').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'Danmaku'));
+    await tester.tap(find.text('Download'));
+    await waitFor(tester, find.text('Selesai'), count: 2);
+
+    final paths = history.entries.map((e) => e.filePath).toList();
+    expect(paths, hasLength(2));
+    for (final path in paths) {
+      expect(path, endsWith('.mp3'));
+      expect(File(path).existsSync(), isTrue);
+      final ass = path.replaceFirst(RegExp(r'mp3$'), 'ass');
+      expect(File(ass).readAsStringSync(), contains('Dialogue:'));
+    }
+  });
 
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));

@@ -22,7 +22,40 @@ class VideoInfo {
     this.uploader,
     this.thumbnailUrl,
     this.duration,
+    this.batch = false,
   });
+
+  /// Gabungan beberapa link yang ditempel sekaligus.
+  factory VideoInfo.fromMany(List<VideoInfo> infos) {
+    final parts = [
+      for (final info in infos)
+        for (final part in info.parts)
+          (
+            title: info.parts.length == 1
+                ? info.title
+                : '${info.title} - ${part.title}',
+            part: part,
+          ),
+    ];
+    return VideoInfo(
+      id: 'batch',
+      title: '${infos.length} link',
+      batch: true,
+      thumbnailUrl: infos.first.thumbnailUrl,
+      // Batas resolusi berlaku sebagai "paling tinggi", jadi digabung.
+      heights: {for (final info in infos) ...info.heights}.toList()
+        ..sort((a, b) => b.compareTo(a)),
+      parts: [
+        for (final (i, entry) in parts.indexed)
+          VideoPart(
+            index: i + 1,
+            title: entry.title,
+            url: entry.part.url,
+            duration: entry.part.duration,
+          ),
+      ],
+    );
+  }
 
   factory VideoInfo.fromJson(Map<String, dynamic> json, {required String url}) {
     final id = json['id'] as String? ?? '';
@@ -82,6 +115,7 @@ class VideoInfo {
   final String? thumbnailUrl;
   final Duration? duration;
   final List<VideoPart> parts;
+  final bool batch;
 
   /// Resolusi yang tersedia (sisi terpendek, sehingga video vertikal
   /// 1080x1920 tetap disebut 1080p), dari yang tertinggi.
@@ -101,6 +135,7 @@ class VideoInfo {
   /// Koleksi dan channel berisi video berbeda; video multi-part berbagi
   /// alamat yang sama dan hanya berbeda `?p=`.
   bool get separate =>
+      batch ||
       {for (final part in parts) Uri.tryParse(part.url)?.path}.length > 1;
 
   static String _fallbackTitle(String url, int index) {

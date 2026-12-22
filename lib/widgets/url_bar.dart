@@ -36,8 +36,13 @@ class _UrlBarState extends State<UrlBar> {
         Expanded(
           child: TextField(
             controller: _text,
+            // Beberapa link boleh berbaris; Enter tetap menganalisis.
+            minLines: 1,
+            maxLines: 4,
+            keyboardType: TextInputType.text,
+            textInputAction: TextInputAction.done,
             decoration: const InputDecoration(
-              hintText: 'Tempel link Bilibili di sini...',
+              hintText: 'Tempel satu atau beberapa link Bilibili di sini...',
               isDense: true,
             ),
             onSubmitted: (_) => _submit(),

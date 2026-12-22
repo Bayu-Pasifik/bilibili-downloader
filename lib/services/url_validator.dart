@@ -2,10 +2,21 @@ const _hosts = ['bilibili.com', 'b23.tv', 'bilibili.tv'];
 final _videoId = RegExp(r'^(BV[0-9A-Za-z]{10}|av\d+)$');
 // Teks "bagikan" Bilibili memuat judul di depan link. URL berhenti di
 // karakter non-ASCII atau spasi.
-final _embeddedUrl = RegExp(r'https?://[!-~]+');
+// Berhenti juga di "http" berikutnya, untuk link yang ditempel berdempetan.
+final _embeddedUrl = RegExp(r'https?://(?:(?!https?://)[!-~])+');
 // Halaman berbahasa (mis. /en/video/BV...) tidak dikenali yt-dlp.
 final _languagePrefix = RegExp(r'^/[a-z]{2}(?=/video/(BV|av))');
 final _nonAsciiOrSpace = RegExp(r'[^!-~]');
+
+/// Semua link Bilibili di dalam teks, tanpa duplikat.
+List<String> normalizeBilibiliLinks(String input) {
+  var candidates = [
+    for (final match in _embeddedUrl.allMatches(input))
+      match[0]!.replaceFirst(RegExp(r'[,;.]+$'), ''),
+  ];
+  if (candidates.isEmpty) candidates = input.trim().split(RegExp(r'\s+'));
+  return {for (final c in candidates) ?normalizeBilibiliUrl(c)}.toList();
+}
 
 /// Mengembalikan URL Bilibili yang aman diberikan ke yt-dlp, atau null.
 String? normalizeBilibiliUrl(String input) {

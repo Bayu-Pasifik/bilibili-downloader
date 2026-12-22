@@ -52,6 +52,16 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [x] Update `yt-dlp` dari aplikasi
 - [ ] Installer dengan binary bawaan
 
+## Fase 6: Penyempurnaan
+
+- [x] Judul part asli
+- [x] Antrean bertahan setelah aplikasi ditutup
+- [x] Notifikasi selesai/gagal
+- [x] Buka file langsung
+- [x] Koleksi/seri dan video channel (belum diuji ke Bilibili)
+- [x] Danmaku ke `.ass`
+- [x] Tempel banyak link
+
 ## Catatan hasil
 
 **T0 (22 Desember 2026, `yt-dlp` 2026.12.12, `ffmpeg` 9.0)**

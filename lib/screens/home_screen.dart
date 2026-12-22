@@ -208,6 +208,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (_analyze.info case final info?) {
       return [
+        if (_analyze.notice case final notice?)
+          Text(
+            notice,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
         VideoCard(
           key: ValueKey(info),
           info: info,

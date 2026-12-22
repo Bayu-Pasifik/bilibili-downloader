@@ -44,6 +44,17 @@ void main() {
     );
   });
 
+  test('mengambil banyak link tanpa duplikat', () {
+    const a = 'https://www.bilibili.com/video/BV1TtUdzGEH1';
+    const b = 'https://b23.tv/abc';
+    expect(normalizeBilibiliLinks('$a, $b\nhttps://youtube.com/x\n$a$b'), [
+      a,
+      b,
+    ]);
+    expect(normalizeBilibiliLinks('BV1TtUdzGEH1 av170001'), hasLength(2));
+    expect(normalizeBilibiliLinks('halo dunia'), isEmpty);
+  });
+
   test('menolak yang bukan Bilibili', () {
     for (final input in [
       '',

@@ -5,6 +5,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 ## Fitur
 
 - Link `bilibili.com`, `b23.tv`, atau ID `BV…`/`av…`
+- Tempel beberapa link sekaligus (maksimal 20)
 - Pilih kualitas video atau audio saja (MP3)
 - Video multi-part: pilih part yang mau diunduh
 - Link koleksi/seri atau daftar video channel (maksimal 200 video); untuk video multi-part di dalamnya hanya part pertama yang diunduh
