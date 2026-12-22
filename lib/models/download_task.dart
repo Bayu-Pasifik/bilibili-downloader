@@ -22,6 +22,11 @@ class Quality {
   int get hashCode => Object.hash(maxHeight, audioOnly);
 }
 
+/// File pendamping yang ikut diunduh di sebelah video.
+typedef Extras = ({bool subtitles, bool danmaku});
+
+const Extras noExtras = (subtitles: false, danmaku: false);
+
 enum DownloadStatus { queued, downloading, merging, done, failed, cancelled }
 
 class DownloadTask {
@@ -31,6 +36,7 @@ class DownloadTask {
     required this.title,
     required this.quality,
     required this.outputDir,
+    this.extras = noExtras,
   });
 
   final int id;
@@ -38,6 +44,7 @@ class DownloadTask {
   final String title;
   final Quality quality;
   final String outputDir;
+  final Extras extras;
 
   DownloadStatus status = DownloadStatus.queued;
 

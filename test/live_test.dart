@@ -62,6 +62,32 @@ void main() {
   );
 
   test(
+    'danmaku disimpan di sebelah video',
+    () async {
+      final events = <OutputEvent>[];
+      await service
+          .start(
+            DownloadTask(
+              id: 1,
+              url: single,
+              title: 'live',
+              quality: const Quality.video(360),
+              outputDir: out.path,
+              extras: (subtitles: true, danmaku: true),
+            ),
+            events.add,
+          )
+          .result;
+      expect(
+        out.listSync().where((f) => f.path.endsWith('.danmaku.xml')),
+        isNotEmpty,
+      );
+    },
+    skip: !_live,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
     'batal tidak menyisakan proses',
     () async {
       final handle = service.start(

@@ -21,6 +21,7 @@ class QueueController extends ChangeNotifier {
     required String title,
     required Quality quality,
     required String outputDir,
+    Extras extras = noExtras,
   }) {
     // Dua proses yang menulis file yang sama akan saling merusak.
     final duplicate = tasks.any(
@@ -28,6 +29,7 @@ class QueueController extends ChangeNotifier {
           t.url == url &&
           t.quality == quality &&
           t.outputDir == outputDir &&
+          t.extras == extras &&
           (t.status == DownloadStatus.queued || t.isActive),
     );
     if (duplicate) return;
@@ -38,6 +40,7 @@ class QueueController extends ChangeNotifier {
         title: title,
         quality: quality,
         outputDir: outputDir,
+        extras: extras,
       ),
     );
     _pump();

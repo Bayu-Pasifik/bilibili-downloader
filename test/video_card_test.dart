@@ -1,3 +1,4 @@
+import 'package:bilibili_downloader/models/download_task.dart';
 import 'package:bilibili_downloader/models/video_info.dart';
 import 'package:bilibili_downloader/widgets/video_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +22,7 @@ void main() {
         home: Scaffold(
           body: VideoCard(
             info: info,
-            onDownload: (_, parts, _) => requested = parts,
+            onDownload: (_, parts, _, _) => requested = parts,
           ),
         ),
       ),
@@ -38,5 +39,23 @@ void main() {
     requested = null;
     await tester.tap(find.text('Download'));
     expect(requested, isNull);
+  });
+
+  testWidgets('pilihan subtitle dan danmaku diteruskan', (tester) async {
+    Extras? requested;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: VideoCard(
+            info: info,
+            onDownload: (_, _, _, extras) => requested = extras,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.widgetWithText(FilterChip, 'Danmaku'));
+    await tester.pump();
+    await tester.tap(find.text('Download'));
+    expect(requested, (subtitles: false, danmaku: true));
   });
 }

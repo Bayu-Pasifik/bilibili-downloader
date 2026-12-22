@@ -28,11 +28,18 @@ OutputEvent? parseOutputLine(String line) {
     return const ProcessingEvent();
   }
   final fields = line.split('|');
-  if (fields.length != 6 || fields.first != 'PROG') return null;
+  if (fields.length < 6 || fields.length > 7 || fields.first != 'PROG') {
+    return null;
+  }
+  // Progress file subtitle mencapai 100% sebelum video mulai; diabaikan agar
+  // video tidak terbaca sebagai stream kedua.
+  if (fields.length == 7 && const {'xml', 'srt'}.contains(fields[6])) {
+    return null;
+  }
 
   // yt-dlp menulis NA untuk nilai yang belum diketahui.
   final [downloaded, total, estimate, speed, eta] = [
-    for (final field in fields.skip(1)) double.tryParse(field),
+    for (final field in fields.sublist(1, 6)) double.tryParse(field),
   ];
   final size = total ?? estimate;
   return ProgressEvent(

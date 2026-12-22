@@ -55,6 +55,8 @@ yt-dlp --ignore-config --encoding utf-8 --newline --no-playlist
   -- <partUrl>
 ```
 
+**Subtitle dan danmaku:** `--write-subs --sub-langs` (`all`, `all,-danmaku`, atau `danmaku`). Disimpan sebagai file terpisah. Subtitle butuh login; danmaku tetap XML.
+
 **Audio saja:** ganti opsi format dengan `-f ba -x --audio-format mp3`.
 
 Catatan:

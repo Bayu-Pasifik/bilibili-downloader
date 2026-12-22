@@ -50,7 +50,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _download(VideoInfo info, List<VideoPart> parts, Quality quality) {
+  void _download(
+    VideoInfo info,
+    List<VideoPart> parts,
+    Quality quality,
+    Extras extras,
+  ) {
     for (final part in parts) {
       _queue.add(
         url: part.url,
@@ -58,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ? '${info.title} - ${part.title}'
             : info.title,
         quality: quality,
+        extras: extras,
         outputDir: widget.settings.settings.outputDir,
       );
     }

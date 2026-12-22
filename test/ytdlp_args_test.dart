@@ -54,6 +54,27 @@ void main() {
     );
   });
 
+  test('subtitle dan danmaku', () {
+    List<String> argsFor(Extras extras) => downloadArgs(
+      DownloadTask(
+        id: 1,
+        url: 'u',
+        title: 't',
+        quality: const Quality.video(),
+        outputDir: 'o',
+        extras: extras,
+      ),
+      ffmpegDir: 'f',
+    );
+    expect(argsFor(noExtras), isNot(contains('--write-subs')));
+    expect(
+      argsFor((subtitles: true, danmaku: false)),
+      containsAllInOrder(['--write-subs', '--sub-langs', 'all,-danmaku']),
+    );
+    expect(argsFor((subtitles: false, danmaku: true)), contains('danmaku'));
+    expect(argsFor((subtitles: true, danmaku: true)), contains('all'));
+  });
+
   test('analisis', () {
     expect(analyzeArgs('u').sublist(3), ['-J', '--flat-playlist', '--', 'u']);
   });

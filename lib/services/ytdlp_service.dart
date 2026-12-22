@@ -77,6 +77,15 @@ List<String> downloadArgs(
       '--merge-output-format',
       'mp4',
     ],
+    if (task.extras != noExtras) ...[
+      '--write-subs',
+      '--sub-langs',
+      switch (task.extras) {
+        (subtitles: true, danmaku: true) => 'all',
+        (subtitles: true, danmaku: false) => 'all,-danmaku',
+        _ => 'danmaku',
+      },
+    ],
     '--ffmpeg-location',
     ffmpegDir,
     '-P',
@@ -88,7 +97,7 @@ List<String> downloadArgs(
     '--progress-template',
     'download:PROG|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|'
         '%(progress.total_bytes_estimate)s|%(progress.speed)s|'
-        '%(progress.eta)s',
+        '%(progress.eta)s|%(info.ext)s',
     '--print',
     'after_move:FILE|%(filepath)s',
     '--',

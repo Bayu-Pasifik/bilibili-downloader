@@ -28,6 +28,11 @@ void main() {
     expect(event.percent, isNull);
   });
 
+  test('progress subtitle diabaikan', () {
+    expect(parseOutputLine('PROG|547|547|NA|NA|NA|xml'), isNull);
+    expect(parseOutputLine('PROG|1|2|NA|NA|NA|mp4'), isA<ProgressEvent>());
+  });
+
   test('penggabungan dan baris lain', () {
     expect(
       parseOutputLine('[Merger] Merging formats into "a.mp4"'),

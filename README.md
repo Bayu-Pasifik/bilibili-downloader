@@ -7,6 +7,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 - Link `bilibili.com`, `b23.tv`, atau ID `BV…`/`av…`
 - Pilih kualitas video atau audio saja (MP3)
 - Video multi-part: pilih part yang mau diunduh
+- Subtitle (`.srt`, butuh login) dan danmaku (`.xml`, belum dikonversi) sebagai file terpisah
 - Antrean dengan progress, batal, dan ulangi (maksimal 2 bersamaan)
 - Folder tujuan dan kualitas bawaan bisa diatur
 - Login lewat file `cookies.txt` atau Firefox (Pengaturan)

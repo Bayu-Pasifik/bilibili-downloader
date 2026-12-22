@@ -9,6 +9,7 @@ typedef DownloadRequest = void Function(
   VideoInfo info,
   List<VideoPart> parts,
   Quality quality,
+  Extras extras,
 );
 
 class VideoCard extends StatefulWidget {
@@ -37,6 +38,9 @@ class _VideoCardState extends State<VideoCard> {
   ];
   late Quality _quality = _initialQuality();
   late Set<int> _selected = {for (final part in widget.info.parts) part.index};
+
+  bool _subtitles = false;
+  bool _danmaku = false;
 
   Quality _initialQuality() {
     final limit = widget.defaultHeight;
@@ -112,13 +116,31 @@ class _VideoCardState extends State<VideoCard> {
                         ],
                         onChanged: (value) => setState(() => _quality = value!),
                       ),
+                      FilterChip(
+                        label: const Text('Subtitle'),
+                        tooltip: 'File .srt; Bilibili mewajibkan login',
+                        selected: _subtitles,
+                        onSelected: (value) =>
+                            setState(() => _subtitles = value),
+                      ),
+                      FilterChip(
+                        label: const Text('Danmaku'),
+                        tooltip: 'Komentar berjalan sebagai file .xml',
+                        selected: _danmaku,
+                        onSelected: (value) => setState(() => _danmaku = value),
+                      ),
                       FilledButton.icon(
                         onPressed: _selected.isEmpty
                             ? null
-                            : () => widget.onDownload(info, [
-                                for (final part in info.parts)
-                                  if (_selected.contains(part.index)) part,
-                              ], _quality),
+                            : () => widget.onDownload(
+                                info,
+                                [
+                                  for (final part in info.parts)
+                                    if (_selected.contains(part.index)) part,
+                                ],
+                                _quality,
+                                (subtitles: _subtitles, danmaku: _danmaku),
+                              ),
                         icon: const Icon(Icons.download),
                         label: const Text('Download'),
                       ),
