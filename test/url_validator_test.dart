@@ -31,6 +31,19 @@ void main() {
     );
   });
 
+  test('membuang awalan bahasa di bilibili.com saja', () {
+    expect(
+      normalizeBilibiliUrl(
+        'https://www.bilibili.com/en/video/BV1P24y1a7Lt?p=2',
+      ),
+      'https://www.bilibili.com/video/BV1P24y1a7Lt?p=2',
+    );
+    expect(
+      normalizeBilibiliUrl('https://www.bilibili.tv/en/video/4786094886751232'),
+      'https://www.bilibili.tv/en/video/4786094886751232',
+    );
+  });
+
   test('menolak yang bukan Bilibili', () {
     for (final input in [
       '',
