@@ -1,6 +1,6 @@
 # PRD: Bilibili Downloader
 
-Status: MVP (v1.0) selesai dibangun. Tanggal: 22 Desember 2026.
+Status: MVP (v1.0) selesai; v1.1 selesai kecuali installer. Tanggal: 22 Desember 2026.
 
 ## 1. Latar belakang
 

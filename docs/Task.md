@@ -49,7 +49,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [x] Cookies/login
 - [x] Subtitle dan danmaku
 - [x] Riwayat download
-- [ ] Update `yt-dlp` dari aplikasi
+- [x] Update `yt-dlp` dari aplikasi
 - [ ] Installer dengan binary bawaan
 
 ## Catatan hasil
@@ -67,6 +67,12 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - Lolos: link tidak valid, analisis video biasa dan multi-part, dua download bersamaan dengan progress, batal, tutup jendela saat download (tidak ada `yt-dlp`/`ffmpeg` tersisa), audio MP3 sampai selesai, halaman Pengaturan.
 - Ditemukan dan diperbaiki: video vertikal tampil sebagai "1920p"; resolusi sekarang dihitung dari sisi terpendek.
 - Belum diuji manual: dialog pilih folder/file.
+
+**v1.1 (22 Desember 2026)**
+
+- Cookies, subtitle/danmaku, riwayat, dan update `yt-dlp` selesai; `flutter analyze` dan test bersih.
+- Diuji ke Bilibili: unduhan danmaku. `yt-dlp -U` diuji pada salinan `.exe` (2025.01.15 ke 2026.12.12).
+- Belum diuji: login dengan akun sungguhan (cookies.txt/Firefox), file subtitle `.srt`, dan tampilan baru secara manual.
 
 **T18 (22 Desember 2026)**
 

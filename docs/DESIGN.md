@@ -73,6 +73,8 @@ Riwayat download selesai disimpan di `history.json` (maksimal 200, terbaru di de
 
 Urutan: path manual di Pengaturan, folder `bin/` di sebelah `.exe`, `PATH`, lalu alias WinGet.
 
+Tombol "Perbarui" di Pengaturan menjalankan `yt-dlp -U`. Untuk pemasangan WinGet, versi yang dicatat WinGet tidak ikut berubah.
+
 ## 6. Penanganan error
 
 `error_mapper.dart` mencocokkan stderr ke kategori: URL tidak didukung, butuh login/premium, dibatasi wilayah, video tidak ada, ditolak server (HTTP 412/403), jaringan, disk penuh, lainnya. Polanya disusun dari keluaran nyata yang dikumpulkan di T0.

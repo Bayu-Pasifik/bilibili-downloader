@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/settings_controller.dart';
+import '../services/updater.dart';
 
 enum _Login { none, file, firefox }
 
@@ -122,6 +123,7 @@ class SettingsScreen extends StatelessWidget {
                 path: controller.ytdlpPath,
                 manual: s.ytdlpPath != null,
                 versionArgument: '--version',
+                update: updateYtDlp,
                 onPick: () async {
                   final path = await _pickExe();
                   if (path == null) return;
@@ -163,6 +165,7 @@ class _BinaryTile extends StatefulWidget {
     required this.versionArgument,
     required this.onPick,
     required this.onReset,
+    this.update,
   });
 
   final String name;
@@ -171,6 +174,9 @@ class _BinaryTile extends StatefulWidget {
   final String versionArgument;
   final VoidCallback onPick;
   final VoidCallback onReset;
+
+  /// Null bila binary ini tidak bisa memperbarui dirinya.
+  final Future<String> Function(String path)? update;
 
   @override
   State<_BinaryTile> createState() => _BinaryTileState();
@@ -183,6 +189,20 @@ class _BinaryTileState extends State<_BinaryTile> {
   void didUpdateWidget(_BinaryTile oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.path != widget.path) _version = _readVersion();
+  }
+
+  bool _updating = false;
+
+  Future<void> _update() async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _updating = true);
+    final message = await widget.update!(widget.path!);
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (!mounted) return;
+    setState(() {
+      _updating = false;
+      _version = _readVersion();
+    });
   }
 
   Future<String> _readVersion() async {
@@ -214,6 +234,11 @@ class _BinaryTileState extends State<_BinaryTile> {
             TextButton(
               onPressed: widget.onReset,
               child: const Text('Otomatis'),
+            ),
+          if (widget.update != null && widget.path != null)
+            TextButton(
+              onPressed: _updating ? null : _update,
+              child: Text(_updating ? 'Memperbarui...' : 'Perbarui'),
             ),
           OutlinedButton(onPressed: widget.onPick, child: const Text('Pilih')),
         ],

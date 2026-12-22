@@ -22,11 +22,7 @@ winget install Gyan.FFmpeg
 
 Aplikasi mencari keduanya di path yang dipilih pada Pengaturan, folder `bin\` di sebelah `.exe`, `PATH`, lalu alias WinGet.
 
-Bila download yang biasanya berhasil mulai gagal, perbarui `yt-dlp`:
-
-```
-winget upgrade yt-dlp.yt-dlp
-```
+Bila download yang biasanya berhasil mulai gagal, perbarui `yt-dlp` lewat tombol "Perbarui" di Pengaturan.
 
 ## Menjalankan dan build
 
