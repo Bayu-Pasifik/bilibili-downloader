@@ -39,6 +39,51 @@ class DownloadTask {
     this.extras = noExtras,
   });
 
+  /// Yang belum selesai dipulihkan sebagai antre, kecuali yang gagal. Null
+  /// bila entri rusak.
+  static DownloadTask? fromJson(Object? json, {required int id}) {
+    if (json case {
+      'url': final String url,
+      'title': final String title,
+      'outputDir': final String outputDir,
+    }) {
+      final height = json['maxHeight'];
+      final task = DownloadTask(
+        id: id,
+        url: url,
+        title: title,
+        outputDir: outputDir,
+        quality: json['audioOnly'] == true
+            ? const Quality.audio()
+            : Quality.video(height is int ? height : null),
+        extras: (
+          subtitles: json['subtitles'] == true,
+          danmaku: json['danmaku'] == true,
+        ),
+      );
+      if (json['failed'] == true) {
+        final message = json['errorMessage'];
+        task
+          ..status = DownloadStatus.failed
+          ..errorMessage = message is String ? message : 'Download gagal.';
+      }
+      return task;
+    }
+    return null;
+  }
+
+  Map<String, dynamic> toJson() => {
+    'url': url,
+    'title': title,
+    'outputDir': outputDir,
+    'maxHeight': quality.maxHeight,
+    'audioOnly': quality.audioOnly,
+    'subtitles': extras.subtitles,
+    'danmaku': extras.danmaku,
+    'failed': status == DownloadStatus.failed,
+    'errorMessage': errorMessage,
+  };
+
   final int id;
   final String url;
   final String title;

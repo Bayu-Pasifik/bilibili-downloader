@@ -10,6 +10,7 @@ import '../controllers/settings_controller.dart';
 import '../models/download_task.dart';
 import '../models/history_entry.dart';
 import '../models/video_info.dart';
+import '../services/queue_store.dart';
 import '../services/ytdlp_service.dart';
 import '../widgets/dependency_banner.dart';
 import '../widgets/error_detail.dart';
@@ -26,12 +27,16 @@ class HomeScreen extends StatefulWidget {
     required this.downloader,
     required this.settings,
     required this.history,
+    this.queueStore,
+    this.restoredTasks = const [],
   });
 
   final Analyzer analyzer;
   final Downloader downloader;
   final SettingsController settings;
   final HistoryController history;
+  final QueueStore? queueStore;
+  final List<DownloadTask> restoredTasks;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -42,6 +47,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   late final _queue = QueueController(
     widget.downloader,
+    store: widget.queueStore,
+    restored: widget.restoredTasks,
     onDone: (task) => widget.history.add(
       HistoryEntry(
         title: task.title,
@@ -56,10 +63,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _queue.tasks;
     // Menutup jendela tidak boleh meninggalkan yt-dlp dan ffmpeg hidup.
     _lifecycle = AppLifecycleListener(
       onExitRequested: () async {
-        await _queue.cancelAll();
+        await _queue.shutdown();
         return AppExitResponse.exit;
       },
     );

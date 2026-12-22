@@ -7,9 +7,11 @@ import 'package:path_provider/path_provider.dart';
 import 'app/theme.dart';
 import 'controllers/history_controller.dart';
 import 'controllers/settings_controller.dart';
+import 'models/download_task.dart';
 import 'screens/home_screen.dart';
 import 'services/engine.dart';
 import 'services/history_store.dart';
+import 'services/queue_store.dart';
 import 'services/settings_store.dart';
 import 'services/ytdlp_service.dart';
 
@@ -28,12 +30,16 @@ Future<void> main() async {
     store: historyStore,
   );
   final engine = Engine(settings);
+  final queueStore = QueueStore(File(p.join(support.path, 'queue.json')));
+  final restoredTasks = await queueStore.load();
   runApp(
     BiliApp(
       analyzer: engine,
       downloader: engine,
       settings: settings,
       history: history,
+      queueStore: queueStore,
+      restoredTasks: restoredTasks,
     ),
   );
 }
@@ -45,12 +51,16 @@ class BiliApp extends StatelessWidget {
     required this.downloader,
     required this.settings,
     required this.history,
+    this.queueStore,
+    this.restoredTasks = const [],
   });
 
   final Analyzer analyzer;
   final Downloader downloader;
   final SettingsController settings;
   final HistoryController history;
+  final QueueStore? queueStore;
+  final List<DownloadTask> restoredTasks;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +73,8 @@ class BiliApp extends StatelessWidget {
         downloader: downloader,
         settings: settings,
         history: history,
+        queueStore: queueStore,
+        restoredTasks: restoredTasks,
       ),
     );
   }

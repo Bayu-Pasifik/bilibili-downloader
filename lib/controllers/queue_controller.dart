@@ -4,10 +4,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/download_task.dart';
 import '../services/progress_parser.dart';
+import '../services/queue_store.dart';
 import '../services/ytdlp_service.dart';
 
 class QueueController extends ChangeNotifier {
-  QueueController(this._downloader, {this.maxActive = 2, this.onDone});
+  QueueController(
+    this._downloader, {
+    this.maxActive = 2,
+    this.onDone,
+    this.store,
+    List<DownloadTask> restored = const [],
+  }) {
+    tasks.addAll(restored);
+    for (final task in restored) {
+      if (task.id >= _nextId) _nextId = task.id + 1;
+    }
+    _pump();
+  }
+
+  final QueueStore? store;
+  bool _closing = false;
+  String _saved = '';
 
   final Downloader _downloader;
   final int maxActive;
@@ -57,6 +74,38 @@ class QueueController extends ChangeNotifier {
 
   Future<void> cancelAll() => Future.wait([for (final t in tasks) cancel(t)]);
 
+  /// Menghentikan semua proses saat aplikasi ditutup, tanpa menandai tugas
+  /// sebagai dibatalkan di penyimpanan.
+  Future<void> shutdown() async {
+    await _persist();
+    _closing = true;
+    await cancelAll();
+  }
+
+  Future<void> _persist() async {
+    if (_closing || store == null) return;
+    final unfinished = [
+      for (final t in tasks)
+        if (t.status == DownloadStatus.queued ||
+            t.status == DownloadStatus.failed ||
+            t.isActive)
+          t,
+    ];
+    // Progress memicu notify terus-menerus; tulis hanya bila daftar berubah.
+    final signature = [
+      for (final t in unfinished) '${t.id}${t.status == DownloadStatus.failed}',
+    ].join(',');
+    if (signature == _saved) return;
+    _saved = signature;
+    await store!.save(unfinished);
+  }
+
+  @override
+  void notifyListeners() {
+    unawaited(_persist());
+    super.notifyListeners();
+  }
+
   void retry(DownloadTask task) {
     if (task.status != DownloadStatus.failed &&
         task.status != DownloadStatus.cancelled) {
@@ -75,6 +124,7 @@ class QueueController extends ChangeNotifier {
   }
 
   void _pump() {
+    if (_closing) return;
     for (final task in tasks) {
       if (_handles.length >= maxActive) return;
       if (task.status != DownloadStatus.queued) continue;

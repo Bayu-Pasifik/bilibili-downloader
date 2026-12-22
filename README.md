@@ -9,6 +9,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 - Video multi-part: pilih part yang mau diunduh
 - Subtitle (`.srt`, butuh login) dan danmaku (`.xml`, belum dikonversi) sebagai file terpisah
 - Antrean dengan progress, batal, dan ulangi (maksimal 2 bersamaan)
+- Download yang belum selesai dilanjutkan saat aplikasi dibuka lagi
 - Riwayat download yang tersimpan antar sesi
 - Folder tujuan dan kualitas bawaan bisa diatur
 - Login lewat file `cookies.txt` atau Firefox (Pengaturan)
@@ -42,9 +43,10 @@ Hasil build ada di `build\windows\x64\runner\Release\`. Salin seluruh folder itu
 flutter analyze
 flutter test
 flutter test test/live_test.dart --dart-define=LIVE=true
+flutter test integration_test -d windows
 ```
 
-Baris terakhir mengakses Bilibili sungguhan, jadi butuh internet, `yt-dlp`, dan `ffmpeg`. Jalankan hanya saat tidak ada proses `yt-dlp` atau `ffmpeg` lain.
+Dua baris terakhir mengakses Bilibili sungguhan, jadi butuh internet, `yt-dlp`, dan `ffmpeg`. Jalankan hanya saat tidak ada proses `yt-dlp` atau `ffmpeg` lain.
 
 ## Batasan
 
