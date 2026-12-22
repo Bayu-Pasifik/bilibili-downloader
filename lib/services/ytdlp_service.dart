@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../models/download_task.dart';
+import '../models/search_result.dart';
 import '../models/video_info.dart';
 import 'danmaku_ass.dart';
 import 'error_mapper.dart';
@@ -191,11 +192,31 @@ List<String> clipArgs(
   ];
 }
 
+/// Tiap hasil dibuka satu per satu oleh yt-dlp, jadi sengaja sedikit.
+const maxResults = 10;
+
+List<String> searchArgs(String query, {List<String> cookies = const []}) => [
+  ..._baseArgs,
+  ...cookies,
+  '--skip-download',
+  '--no-playlist',
+  // Hasil berbayar (kursus) tidak bisa dibuka; yang lain tetap diambil.
+  '--ignore-errors',
+  '--print',
+  '%(.{title,uploader,duration,thumbnail,webpage_url})j',
+  '--',
+  'bilisearch$maxResults:$query',
+];
+
+abstract class Searcher {
+  Future<List<SearchResult>> search(String query);
+}
+
 abstract class Analyzer {
   Future<VideoInfo> analyze(String url);
 }
 
-class YtDlpService implements Analyzer, Downloader {
+class YtDlpService implements Analyzer, Downloader, Searcher {
   YtDlpService({
     required this.ytdlpPath,
     required this.ffmpegPath,
@@ -235,6 +256,31 @@ class YtDlpService implements Analyzer, Downloader {
         url: first,
       ),
     );
+  }
+
+  @override
+  Future<List<SearchResult>> search(String query) async {
+    final process = await _spawn(searchArgs(query, cookies: network));
+    final stdout = process.stdout.transform(_decoder).join();
+    final stderr = process.stderr.transform(_decoder).join();
+    var late = false;
+    final code = await process.exitCode.timeout(
+      const Duration(seconds: 90),
+      onTimeout: () async {
+        late = true;
+        await killTree(process);
+        return process.exitCode;
+      },
+    );
+    final results = [
+      for (final line in const LineSplitter().convert(await stdout))
+        ?SearchResult.fromLine(line),
+    ];
+    // Sebagian hasil lebih berguna daripada pesan error.
+    if (results.isNotEmpty || (code == 0 && !late)) return results;
+    if (late) throw YtDlpException('Pencarian terlalu lama. Coba lagi.');
+    final errors = redactCookies(await stderr);
+    throw YtDlpException(describeError(errors), errors);
   }
 
   Future<Map<String, dynamic>> _json(List<String> args) async {

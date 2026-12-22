@@ -2,12 +2,13 @@ import 'dart:io';
 
 import '../controllers/settings_controller.dart';
 import '../models/download_task.dart';
+import '../models/search_result.dart';
 import '../models/video_info.dart';
 import 'progress_parser.dart';
 import 'ytdlp_service.dart';
 
 /// Memakai path binary terbaru dari Pengaturan pada setiap pemanggilan.
-class Engine implements Analyzer, Downloader {
+class Engine implements Analyzer, Downloader, Searcher {
   Engine(this._settings);
 
   final SettingsController _settings;
@@ -44,6 +45,10 @@ class Engine implements Analyzer, Downloader {
       ),
     );
   }
+
+  @override
+  Future<List<SearchResult>> search(String query) async =>
+      _service.search(query);
 
   @override
   Future<VideoInfo> analyze(String url) async => _service.analyze(url);

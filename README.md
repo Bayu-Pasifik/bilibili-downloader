@@ -34,6 +34,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 - Tanam judul, cover, chapter, dan subtitle ke dalam file
 - Proxy untuk yt-dlp
 - Pantau koleksi dan cek video barunya (200 video pertama)
+- Cari video dari dalam aplikasi (10 hasil), atau buka pencarian di browser
 - Hanya satu jendela aplikasi yang berjalan
 - Riwayat download yang tersimpan antar sesi dan bisa dicari
 - Folder tujuan dan kualitas bawaan bisa diatur

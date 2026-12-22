@@ -31,6 +31,7 @@ import '../widgets/queue_tile.dart';
 import '../widgets/url_bar.dart';
 import '../widgets/video_card.dart';
 import 'history_screen.dart';
+import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'watch_screen.dart';
 
@@ -42,6 +43,7 @@ class HomeScreen extends StatefulWidget {
     required this.settings,
     required this.history,
     required this.watch,
+    this.searcher,
     this.queueStore,
     this.notify,
     this.open = openPath,
@@ -54,6 +56,9 @@ class HomeScreen extends StatefulWidget {
   final SettingsController settings;
   final HistoryController history;
   final WatchController watch;
+
+  /// Null menyembunyikan tombol cari.
+  final Searcher? searcher;
   final QueueStore? queueStore;
   final void Function(String title, String body)? notify;
   final void Function(String path) open;
@@ -239,6 +244,14 @@ class _HomeScreenState extends State<HomeScreen> {
     if (url != null) await _analyze.analyze(url);
   }
 
+  Future<void> _openSearch(Searcher searcher) async {
+    final url = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => SearchScreen(searcher: searcher)),
+    );
+    if (url != null) await _analyze.analyze(url);
+  }
+
   Future<void> _openWatch() async {
     final found = await Navigator.push<NewVideos>(
       context,
@@ -347,6 +360,12 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Bilibili Downloader'),
         actions: [
+          if (widget.searcher case final searcher?)
+            IconButton(
+              tooltip: 'Cari video',
+              icon: const Icon(Icons.search),
+              onPressed: () => _openSearch(searcher),
+            ),
           IconButton(
             tooltip: 'Pantauan',
             icon: const Icon(Icons.visibility),

@@ -75,7 +75,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [x] Potong rentang waktu, tanam info ke file, proxy
 - [x] Jadwal dan matikan PC (perintah shutdown asli belum dijalankan)
 - [x] Pantau koleksi
-- [ ] Pencarian video di dalam aplikasi
+- [x] Pencarian video di dalam aplikasi
 
 ## Catatan hasil
 

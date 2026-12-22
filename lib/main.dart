@@ -61,6 +61,7 @@ Future<void> main() async {
     BiliApp(
       analyzer: engine,
       downloader: engine,
+      searcher: engine,
       settings: settings,
       history: history,
       watch: watch,
@@ -79,6 +80,7 @@ class BiliApp extends StatelessWidget {
     required this.settings,
     required this.history,
     this.watch,
+    this.searcher,
     this.queueStore,
     this.notify,
     this.open = openPath,
@@ -91,6 +93,7 @@ class BiliApp extends StatelessWidget {
   final SettingsController settings;
   final HistoryController history;
   final WatchController? watch;
+  final Searcher? searcher;
   final QueueStore? queueStore;
   final void Function(String title, String body)? notify;
   final void Function(String path) open;
@@ -109,6 +112,7 @@ class BiliApp extends StatelessWidget {
         settings: settings,
         history: history,
         watch: watch ?? WatchController(),
+        searcher: searcher,
         queueStore: queueStore,
         restoredTasks: restoredTasks,
         notify: notify,

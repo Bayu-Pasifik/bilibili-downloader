@@ -67,6 +67,7 @@ void main() {
     return BiliApp(
       analyzer: engine,
       downloader: engine,
+      searcher: engine,
       settings: settings,
       history: history ?? HistoryController(),
       watch: watch,
@@ -506,6 +507,26 @@ void main() {
       find.text('Video multi-part diunduh semua part-nya.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('pencarian memberi hasil atau pesan yang jelas', (tester) async {
+    await tester.pumpWidget(app());
+    await tester.tap(find.byTooltip('Cari video'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'flutter');
+    await tester.tap(find.text('Cari'));
+    await tester.pump();
+    for (var i = 0; i < 400; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+      if (find.byType(LinearProgressIndicator).evaluate().isEmpty) break;
+    }
+    final found = find.byType(ListTile).evaluate().length;
+    // Bilibili kadang menolak (412); keduanya perilaku yang sah.
+    debugPrint('PENCARIAN: $found hasil');
+    if (found == 0) {
+      expect(find.textContaining('Cari di browser'), findsWidgets);
+      expect(find.text('Detail'), findsOneWidget);
+    }
   });
 
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
