@@ -19,7 +19,7 @@ Verifikasi: `flutter analyze` dan `flutter test` bersih.
 
 ## Fase 2: Mesin download
 
-- [ ] **T5** Model data dan parsing JSON metadata + test.
+- [x] **T5** Model data dan parsing JSON metadata + test.
 - [ ] **T6** `progress_parser.dart` + test.
 - [ ] **T7** `error_mapper.dart` + test (F8).
 - [ ] **T8** `ytdlp_service.dart`: analisis, download, batal + test penyusunan argumen.
