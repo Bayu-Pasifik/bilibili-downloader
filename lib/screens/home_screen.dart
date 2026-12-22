@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -15,6 +16,7 @@ import '../services/app_updater.dart';
 import '../services/folder_name.dart';
 import '../services/open_path.dart';
 import '../services/queue_store.dart';
+import '../services/url_validator.dart';
 import '../services/ytdlp_service.dart';
 import '../widgets/dependency_banner.dart';
 import '../widgets/error_detail.dart';
@@ -113,12 +115,37 @@ class _HomeScreenState extends State<HomeScreen> {
     _queue.tasks;
     widget.settings.addListener(_applyLimit);
     // Menutup jendela tidak boleh meninggalkan yt-dlp dan ffmpeg hidup.
+    _checkClipboard();
     _lifecycle = AppLifecycleListener(
+      onResume: _checkClipboard,
       onExitRequested: () async {
         await _queue.shutdown();
         return AppExitResponse.exit;
       },
     );
+  }
+
+  /// Link di clipboard yang sedang ditawarkan, dan yang terakhir ditangani.
+  String? _offered;
+  String? _handled;
+
+  Future<void> _checkClipboard() async {
+    if (!widget.settings.settings.watchClipboard) return;
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final links = normalizeBilibiliLinks(data?.text ?? '').join('\n');
+    if (!mounted) return;
+    setState(
+      () => _offered = links.isEmpty || links == _handled ? null : links,
+    );
+  }
+
+  void _takeOffer({required bool analyze}) {
+    final links = _offered!;
+    setState(() {
+      _handled = links;
+      _offered = null;
+    });
+    if (analyze) _analyze.analyze(links);
   }
 
   void _applyLimit() => _queue.maxActive = widget.settings.settings.maxActive;
@@ -210,6 +237,32 @@ class _HomeScreenState extends State<HomeScreen> {
                 onRecheck: widget.settings.recheck,
               ),
             UrlBar(loading: _analyze.loading, onSubmit: _analyze.analyze),
+            if (_offered case final offered?)
+              Card(
+                child: ListTile(
+                  title: const Text('Link Bilibili ada di clipboard'),
+                  subtitle: Text(
+                    offered,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: () => _takeOffer(analyze: false),
+                        child: const Text('Abaikan'),
+                      ),
+                      FilledButton(
+                        onPressed: _analyze.loading
+                            ? null
+                            : () => _takeOffer(analyze: true),
+                        child: const Text('Analisis link'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             const SizedBox(height: 16),
             ..._result(context),
             if (_queue.tasks.isNotEmpty) ..._queueList(context),

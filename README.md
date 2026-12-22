@@ -6,6 +6,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 
 - Link `bilibili.com`, `b23.tv`, atau ID `BV…`/`av…`
 - Tempel beberapa link sekaligus (maksimal 20)
+- Link yang baru disalin ditawarkan otomatis (bisa dimatikan)
 - Pilih kualitas video atau audio saja
 - Format video MP4 atau MKV; audio MP3 atau M4A asli
 - Video multi-part: pilih part yang mau diunduh

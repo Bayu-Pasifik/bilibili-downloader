@@ -25,6 +25,7 @@ class Settings {
     this.m4a = false,
     this.namePattern = NamePattern.title,
     this.collectionFolder = false,
+    this.watchClipboard = true,
     required this.outputDir,
     this.maxHeight,
     this.ytdlpPath,
@@ -51,6 +52,7 @@ class Settings {
       mkv: json['mkv'] == true,
       m4a: json['m4a'] == true,
       collectionFolder: json['collectionFolder'] == true,
+      watchClipboard: json['watchClipboard'] != false,
       namePattern: NamePattern.values.firstWhere(
         (p) => p.name == json['namePattern'],
         orElse: () => NamePattern.title,
@@ -88,6 +90,9 @@ class Settings {
   /// Koleksi dan channel diunduh ke subfolder bernama judulnya.
   final bool collectionFolder;
 
+  /// Tawarkan link Bilibili yang ada di clipboard saat jendela difokuskan.
+  final bool watchClipboard;
+
   /// Resolusi bawaan; null berarti tertinggi.
   final int? maxHeight;
 
@@ -110,6 +115,7 @@ class Settings {
     bool? m4a,
     NamePattern? namePattern,
     bool? collectionFolder,
+    bool? watchClipboard,
     int? Function()? maxHeight,
     String? Function()? ytdlpPath,
     String? Function()? ffmpegPath,
@@ -123,6 +129,7 @@ class Settings {
     m4a: m4a ?? this.m4a,
     namePattern: namePattern ?? this.namePattern,
     collectionFolder: collectionFolder ?? this.collectionFolder,
+    watchClipboard: watchClipboard ?? this.watchClipboard,
     rateLimit: rateLimit != null ? rateLimit() : this.rateLimit,
     maxHeight: maxHeight != null ? maxHeight() : this.maxHeight,
     ytdlpPath: ytdlpPath != null ? ytdlpPath() : this.ytdlpPath,
@@ -140,6 +147,7 @@ class Settings {
     'm4a': m4a,
     'namePattern': namePattern.name,
     'collectionFolder': collectionFolder,
+    'watchClipboard': watchClipboard,
     'maxHeight': maxHeight,
     'ytdlpPath': ytdlpPath,
     'ffmpegPath': ffmpegPath,

@@ -11,6 +11,7 @@ import 'package:bilibili_downloader/models/settings.dart';
 import 'package:bilibili_downloader/services/engine.dart';
 import 'package:bilibili_downloader/services/notifier.dart';
 import 'package:bilibili_downloader/services/queue_store.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -155,6 +156,19 @@ void main() {
     await settle();
     expect(find.text('Menunggu giliran'), findsNothing);
     await waitFor(tester, find.text('Selesai'), count: 2);
+  });
+
+  testWidgets('link di clipboard Windows ditawarkan', (tester) async {
+    final before = await Clipboard.getData(Clipboard.kTextPlain);
+    addTearDown(
+      () => Clipboard.setData(ClipboardData(text: before?.text ?? '')),
+    );
+    await Clipboard.setData(const ClipboardData(text: 'lihat $video ya'));
+    await tester.pumpWidget(app());
+    await waitFor(tester, find.text('Link Bilibili ada di clipboard'));
+    await tester.tap(find.text('Analisis link'));
+    await waitFor(tester, find.byType(DropdownButton<Quality>));
+    expect(find.text('Link Bilibili ada di clipboard'), findsNothing);
   });
 
   testWidgets('jeda lalu lanjutkan sampai selesai', (tester) async {

@@ -185,6 +185,15 @@ class SettingsScreen extends StatelessWidget {
                     controller.update(s.copyWith(collectionFolder: value)),
               ),
               SwitchListTile(
+                title: const Text('Pantau clipboard'),
+                subtitle: const Text(
+                  'Tawarkan link Bilibili yang baru disalin',
+                ),
+                value: s.watchClipboard,
+                onChanged: (value) =>
+                    controller.update(s.copyWith(watchClipboard: value)),
+              ),
+              SwitchListTile(
                 title: const Text('Simpan cover'),
                 subtitle: const Text('Gambar sampul di sebelah hasil download'),
                 value: s.saveCover,
