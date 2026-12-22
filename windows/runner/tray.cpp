@@ -3,6 +3,7 @@
 #include <cwchar>
 
 #include "resource.h"
+#include "single_instance.h"
 
 namespace {
 
@@ -40,7 +41,8 @@ void Tray::Remove() {
 void Tray::Restore(HWND window) {
   Remove();
   ::ShowWindow(window, SW_SHOW);
-  ::ShowWindow(window, SW_RESTORE);
+  // SW_RESTORE pada jendela yang tidak diminimalkan membatalkan maximize.
+  if (::IsIconic(window)) ::ShowWindow(window, SW_RESTORE);
   ::SetForegroundWindow(window);
 }
 
@@ -71,6 +73,10 @@ std::optional<LRESULT> Tray::HandleMessage(HWND window, UINT message,
   if (message == taskbar_created && shown_) {
     ::Shell_NotifyIconW(NIM_ADD, &icon_);
     return std::nullopt;
+  }
+  if (message == ShowWindowMessage()) {
+    Restore(window);
+    return 0;
   }
   if (message == WM_SIZE && wparam == SIZE_MINIMIZED && enabled_) {
     Show(window);
