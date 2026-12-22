@@ -13,7 +13,7 @@ Verifikasi: satu file MP4 bervideo dan beraudio berhasil diunduh dari terminal.
 - [x] **T1** `git init`, commit kondisi awal.
 - [x] **T2** Tambah dependensi, buat struktur folder, ganti template counter dengan kerangka aplikasi dan tema.
 - [x] **T3** `url_validator.dart` + test.
-- [ ] **T4** `binary_locator.dart` + test (F7).
+- [x] **T4** `binary_locator.dart` + test (F7).
 
 Verifikasi: `flutter analyze` dan `flutter test` bersih.
 
