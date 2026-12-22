@@ -136,6 +136,13 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              SwitchListTile(
+                title: const Text('Simpan cover'),
+                subtitle: const Text('Gambar sampul di sebelah hasil download'),
+                value: s.saveCover,
+                onChanged: (value) =>
+                    controller.update(s.copyWith(saveCover: value)),
+              ),
               ListTile(
                 title: const Text('Login (cookies)'),
                 subtitle: Text(

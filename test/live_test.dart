@@ -160,6 +160,36 @@ void main() {
   );
 
   test(
+    'cover disimpan',
+    () async {
+      final dir = Directory('${out.path}/cover')..createSync();
+      await YtDlpService(
+            ytdlpPath: service.ytdlpPath,
+            ffmpegPath: service.ffmpegPath,
+            options: const DownloadOptions(saveCover: true),
+          )
+          .start(
+            DownloadTask(
+              id: 1,
+              url: single,
+              title: 'live',
+              quality: const Quality.audio(),
+              outputDir: dir.path,
+            ),
+            (_) {},
+          )
+          .result;
+      final covers = dir.listSync().where(
+        (f) => RegExp(r'\.(jpg|jpeg|png|webp)$').hasMatch(f.path),
+      );
+      expect(covers, hasLength(1));
+      expect(File(covers.single.path).lengthSync(), greaterThan(1000));
+    },
+    skip: !_live,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
     'batal tidak menyisakan proses',
     () async {
       final handle = service.start(

@@ -63,4 +63,12 @@ void main() {
     expect(limited.toJson()['rateLimit'], 512);
     expect(limited.copyWith(rateLimit: () => null).rateLimit, isNull);
   });
+
+  test('simpan cover tersimpan', () {
+    final on = const Settings(outputDir: 'o').copyWith(saveCover: true);
+    expect(
+      Settings.fromJson(on.toJson(), defaultOutputDir: 'o').saveCover,
+      isTrue,
+    );
+  });
 }

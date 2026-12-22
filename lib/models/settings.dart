@@ -5,6 +5,7 @@ class Settings {
   const Settings({
     this.maxActive = 2,
     this.rateLimit,
+    this.saveCover = false,
     required this.outputDir,
     this.maxHeight,
     this.ytdlpPath,
@@ -27,6 +28,7 @@ class Settings {
     final active = json['maxActive'];
     final rate = json['rateLimit'];
     return Settings(
+      saveCover: json['saveCover'] == true,
       rateLimit: rate is int && rate > 0 ? rate : null,
       maxActive: active is int ? active.clamp(1, maxParallelDownloads) : 2,
       outputDir: text('outputDir') ?? defaultOutputDir,
@@ -46,6 +48,9 @@ class Settings {
   /// Batas kecepatan tiap download dalam KB/s; null berarti tanpa batas.
   final int? rateLimit;
 
+  /// Simpan gambar sampul di sebelah hasil download.
+  final bool saveCover;
+
   /// Resolusi bawaan; null berarti tertinggi.
   final int? maxHeight;
 
@@ -63,6 +68,7 @@ class Settings {
     String? outputDir,
     int? maxActive,
     int? Function()? rateLimit,
+    bool? saveCover,
     int? Function()? maxHeight,
     String? Function()? ytdlpPath,
     String? Function()? ffmpegPath,
@@ -71,6 +77,7 @@ class Settings {
   }) => Settings(
     outputDir: outputDir ?? this.outputDir,
     maxActive: maxActive ?? this.maxActive,
+    saveCover: saveCover ?? this.saveCover,
     rateLimit: rateLimit != null ? rateLimit() : this.rateLimit,
     maxHeight: maxHeight != null ? maxHeight() : this.maxHeight,
     ytdlpPath: ytdlpPath != null ? ytdlpPath() : this.ytdlpPath,
@@ -83,6 +90,7 @@ class Settings {
     'outputDir': outputDir,
     'maxActive': maxActive,
     'rateLimit': rateLimit,
+    'saveCover': saveCover,
     'maxHeight': maxHeight,
     'ytdlpPath': ytdlpPath,
     'ffmpegPath': ffmpegPath,

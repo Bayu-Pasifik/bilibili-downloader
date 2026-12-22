@@ -72,7 +72,9 @@ List<String> detailArgs(String url, {List<String> cookies = const []}) => [
 
 /// Pilihan dari Pengaturan yang berlaku untuk semua download.
 class DownloadOptions {
-  const DownloadOptions({this.rateLimit});
+  const DownloadOptions({this.rateLimit, this.saveCover = false});
+
+  final bool saveCover;
 
   /// KB/s; null berarti tanpa batas.
   final int? rateLimit;
@@ -89,6 +91,7 @@ List<String> downloadArgs(
     ..._baseArgs,
     ...cookies,
     '--newline',
+    if (options.saveCover) '--write-thumbnail',
     if (options.rateLimit case final rate?) ...['--limit-rate', '${rate}K'],
     task.allParts ? '--yes-playlist' : '--no-playlist',
     if (quality.audioOnly) ...[
