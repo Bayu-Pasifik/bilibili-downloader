@@ -23,6 +23,18 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 - Download yang belum selesai dilanjutkan saat aplikasi dibuka lagi
 - Notifikasi Windows saat download selesai atau gagal
 - Buka hasil langsung dari antrean atau riwayat
+- Unduh lagi dan buka halaman video dari riwayat; video yang sudah pernah diunduh ditandai
+- Jeda, lanjutkan, batalkan, atau ulangi seluruh antrean; atur urutan giliran
+- Coba ulang otomatis (2 kali) saat koneksi terganggu
+- Jadwalkan antrean, atau matikan PC setelah selesai (tidak diingat bila aplikasi ditutup)
+- Perkiraan ukuran file dan peringatan bila disk hampir penuh
+- Progress keseluruhan di ikon taskbar
+- Pilih codec video (H.264, HEVC, AV1)
+- Unduh rentang waktu tertentu (file utuh diunduh dulu lalu dipotong)
+- Tanam judul, cover, chapter, dan subtitle ke dalam file
+- Proxy untuk yt-dlp
+- Pantau koleksi dan cek video barunya (200 video pertama)
+- Hanya satu jendela aplikasi yang berjalan
 - Riwayat download yang tersimpan antar sesi dan bisa dicari
 - Folder tujuan dan kualitas bawaan bisa diatur
 - Cek dan pasang versi baru dari Pengaturan (hanya versi installer)

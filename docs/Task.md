@@ -66,6 +66,17 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [x] Update aplikasi dari Pengaturan
 - [x] ID aplikasi `com.example` diganti (data lama disalin)
 
+## Fase 7: v1.3
+
+- [x] Satu instance saja
+- [x] Link sumber di riwayat dan tanda sudah diunduh
+- [x] Aksi massal, urutan antrean, coba ulang otomatis
+- [x] Codec, perkiraan ukuran, cek ruang disk, progress taskbar (tampilannya belum dilihat langsung)
+- [x] Potong rentang waktu, tanam info ke file, proxy
+- [x] Jadwal dan matikan PC (perintah shutdown asli belum dijalankan)
+- [x] Pantau koleksi
+- [ ] Pencarian video di dalam aplikasi
+
 ## Catatan hasil
 
 **T0 (22 Desember 2026, `yt-dlp` 2026.12.12, `ffmpeg` 9.0)**
