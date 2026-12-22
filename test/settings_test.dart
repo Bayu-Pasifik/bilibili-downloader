@@ -5,6 +5,14 @@ import 'package:bilibili_downloader/services/settings_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('codec tersimpan, nilai asing jatuh ke H.264', () {
+    Settings load(Map<String, dynamic> json) =>
+        Settings.fromJson(json, defaultOutputDir: 'o');
+    const hevc = Settings(outputDir: 'o', codec: VideoCodec.hevc);
+    expect(load(hevc.toJson()).codec, VideoCodec.hevc);
+    expect(load({'codec': 'vp8'}).codec, VideoCodec.h264);
+  });
+
   late Directory dir;
   late SettingsStore store;
 

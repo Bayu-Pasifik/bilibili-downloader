@@ -16,9 +16,24 @@ enum NamePattern {
   final String template;
 }
 
+/// Codec yang diutamakan bila satu resolusi punya beberapa.
+enum VideoCodec {
+  h264('H.264 (paling kompatibel)', 'h264'),
+  hevc('HEVC (lebih kecil)', 'h265'),
+  av1('AV1 (paling kecil)', 'av01');
+
+  const VideoCodec(this.label, this.sort);
+
+  final String label;
+
+  /// Nilai untuk `-S vcodec:` yt-dlp.
+  final String sort;
+}
+
 class Settings {
   const Settings({
     this.maxActive = 2,
+    this.codec = VideoCodec.h264,
     this.rateLimit,
     this.saveCover = false,
     this.mkv = false,
@@ -55,6 +70,10 @@ class Settings {
       collectionFolder: json['collectionFolder'] == true,
       watchClipboard: json['watchClipboard'] != false,
       minimizeToTray: json['minimizeToTray'] == true,
+      codec: VideoCodec.values.firstWhere(
+        (c) => c.name == json['codec'],
+        orElse: () => VideoCodec.h264,
+      ),
       namePattern: NamePattern.values.firstWhere(
         (p) => p.name == json['namePattern'],
         orElse: () => NamePattern.title,
@@ -89,6 +108,8 @@ class Settings {
 
   final NamePattern namePattern;
 
+  final VideoCodec codec;
+
   /// Koleksi dan channel diunduh ke subfolder bernama judulnya.
   final bool collectionFolder;
 
@@ -119,6 +140,7 @@ class Settings {
     bool? mkv,
     bool? m4a,
     NamePattern? namePattern,
+    VideoCodec? codec,
     bool? collectionFolder,
     bool? watchClipboard,
     bool? minimizeToTray,
@@ -134,6 +156,7 @@ class Settings {
     mkv: mkv ?? this.mkv,
     m4a: m4a ?? this.m4a,
     namePattern: namePattern ?? this.namePattern,
+    codec: codec ?? this.codec,
     collectionFolder: collectionFolder ?? this.collectionFolder,
     watchClipboard: watchClipboard ?? this.watchClipboard,
     minimizeToTray: minimizeToTray ?? this.minimizeToTray,
@@ -153,6 +176,7 @@ class Settings {
     'mkv': mkv,
     'm4a': m4a,
     'namePattern': namePattern.name,
+    'codec': codec.name,
     'collectionFolder': collectionFolder,
     'watchClipboard': watchClipboard,
     'minimizeToTray': minimizeToTray,

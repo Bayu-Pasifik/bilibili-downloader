@@ -35,6 +35,7 @@ class Engine implements Analyzer, Downloader {
         saveCover: s.saveCover,
         mkv: s.mkv,
         m4a: s.m4a,
+        codec: s.codec.sort,
         nameTemplate: s.namePattern.template,
       ),
     );

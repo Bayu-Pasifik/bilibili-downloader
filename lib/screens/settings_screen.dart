@@ -181,6 +181,20 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               ListTile(
+                title: const Text('Codec video'),
+                subtitle: const Text('Dipakai bila videonya menyediakan'),
+                trailing: DropdownButton<VideoCodec>(
+                  key: const ValueKey('codec'),
+                  value: s.codec,
+                  items: [
+                    for (final codec in VideoCodec.values)
+                      DropdownMenuItem(value: codec, child: Text(codec.label)),
+                  ],
+                  onChanged: (value) =>
+                      controller.update(s.copyWith(codec: value)),
+                ),
+              ),
+              ListTile(
                 title: const Text('Format audio saja'),
                 trailing: DropdownButton<bool>(
                   key: const ValueKey('audioFormat'),

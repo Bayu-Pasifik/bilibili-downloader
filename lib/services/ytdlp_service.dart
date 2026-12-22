@@ -77,6 +77,7 @@ class DownloadOptions {
     this.saveCover = false,
     this.mkv = false,
     this.m4a = false,
+    this.codec = 'h264',
     this.nameTemplate = '%(title).150B [%(id)s]',
   });
 
@@ -85,6 +86,9 @@ class DownloadOptions {
 
   final bool mkv;
   final bool m4a;
+
+  /// Codec video yang diutamakan, dalam sintaks `-S` yt-dlp.
+  final String codec;
 
   final bool saveCover;
 
@@ -116,7 +120,7 @@ List<String> downloadArgs(
       '-S',
       [
         if (quality.maxHeight case final limit?) 'res:$limit',
-        'vcodec:h264',
+        'vcodec:${options.codec}',
       ].join(','),
       '--merge-output-format',
       options.mkv ? 'mkv' : 'mp4',

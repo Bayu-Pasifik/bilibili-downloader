@@ -270,6 +270,43 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('codec pilihan dipakai pada file hasil', (tester) async {
+    for (final (codec, name) in [
+      (VideoCodec.h264, 'h264'),
+      (VideoCodec.hevc, 'hevc'),
+      (VideoCodec.av1, 'av1'),
+    ]) {
+      final out = Directory('${dir.path}/$name')..createSync();
+      final settings = SettingsController(
+        Settings(outputDir: out.path, codec: codec),
+      );
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: ValueKey(codec),
+          child: app(
+            settings: settings,
+            restored: [
+              DownloadTask(
+                id: 1,
+                url: video,
+                title: name,
+                quality: const Quality.video(360),
+                outputDir: out.path,
+              ),
+            ],
+          ),
+        ),
+      );
+      await waitFor(tester, find.text('Selesai'));
+      final file = out.listSync().singleWhere((f) => f.path.endsWith('.mp4'));
+      final probe = await Process.run('ffprobe', [
+        '-v', 'error', '-select_streams', 'v', //
+        '-show_entries', 'stream=codec_name', '-of', 'csv=p=0', file.path,
+      ]);
+      expect('${probe.stdout}'.trim(), name);
+    }
+  });
+
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));
     await store.save([
