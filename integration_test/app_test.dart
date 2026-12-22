@@ -48,6 +48,7 @@ void main() {
     QueueStore? queueStore,
     List<DownloadTask> restored = const [],
     void Function(String, String)? notify,
+    void Function(String)? open,
   }) {
     final settings = SettingsController(Settings(outputDir: dir.path));
     final engine = Engine(settings);
@@ -59,6 +60,7 @@ void main() {
       queueStore: queueStore,
       restoredTasks: restored,
       notify: notify,
+      open: open ?? (_) {},
     );
   }
 
@@ -75,17 +77,25 @@ void main() {
     ]);
     final history = HistoryController();
     final notices = <String>[];
+    final opened = <String>[];
     await tester.pumpWidget(
       app(
         history: history,
         queueStore: store,
         restored: await store.load(),
         notify: (title, _) => notices.add(title),
+        open: opened.add,
       ),
     );
     await waitFor(tester, find.text('Selesai'));
     expect(File(history.entries.single.filePath).existsSync(), isTrue);
     expect(await store.load(), isEmpty);
     expect(notices, ['Download selesai']);
+
+    await tester.tap(find.text('Buka'));
+    await tester.tap(find.byTooltip('Riwayat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buka').last);
+    expect(opened, List.filled(2, history.entries.single.filePath));
   });
 }

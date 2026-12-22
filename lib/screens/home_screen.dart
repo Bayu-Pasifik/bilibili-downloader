@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +9,7 @@ import '../controllers/settings_controller.dart';
 import '../models/download_task.dart';
 import '../models/history_entry.dart';
 import '../models/video_info.dart';
+import '../services/open_path.dart';
 import '../services/queue_store.dart';
 import '../services/ytdlp_service.dart';
 import '../widgets/dependency_banner.dart';
@@ -29,6 +29,7 @@ class HomeScreen extends StatefulWidget {
     required this.history,
     this.queueStore,
     this.notify,
+    this.open = openPath,
     this.restoredTasks = const [],
   });
 
@@ -38,6 +39,7 @@ class HomeScreen extends StatefulWidget {
   final HistoryController history;
   final QueueStore? queueStore;
   final void Function(String title, String body)? notify;
+  final void Function(String path) open;
   final List<DownloadTask> restoredTasks;
 
   @override
@@ -121,7 +123,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
-                builder: (_) => HistoryScreen(controller: widget.history),
+                builder: (_) => HistoryScreen(
+                  controller: widget.history,
+                  open: widget.open,
+                ),
               ),
             ),
           ),
@@ -168,7 +173,8 @@ class _HomeScreenState extends State<HomeScreen> {
         task: task,
         onCancel: () => _queue.cancel(task),
         onRetry: () => _queue.retry(task),
-        onOpenFolder: () => Process.run('explorer.exe', [task.outputDir]),
+        onOpenFolder: () => widget.open(task.outputDir),
+        onOpenFile: () => widget.open(task.filePath!),
       ),
   ];
 

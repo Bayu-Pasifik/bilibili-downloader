@@ -11,12 +11,14 @@ class QueueTile extends StatelessWidget {
     required this.onCancel,
     required this.onRetry,
     required this.onOpenFolder,
+    required this.onOpenFile,
   });
 
   final DownloadTask task;
   final VoidCallback onCancel;
   final VoidCallback onRetry;
   final VoidCallback onOpenFolder;
+  final VoidCallback onOpenFile;
 
   String get _statusText => switch (task.status) {
     DownloadStatus.queued => 'Menunggu giliran',
@@ -64,6 +66,7 @@ class QueueTile extends StatelessWidget {
               TextButton(onPressed: onCancel, child: const Text('Batal')),
             ],
             DownloadStatus.done => [
+              TextButton(onPressed: onOpenFile, child: const Text('Buka')),
               TextButton(
                 onPressed: onOpenFolder,
                 child: const Text('Buka folder'),

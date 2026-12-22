@@ -5,11 +5,17 @@ import 'package:path/path.dart' as p;
 
 import '../controllers/history_controller.dart';
 import '../models/history_entry.dart';
+import '../services/open_path.dart';
 
 class HistoryScreen extends StatelessWidget {
-  const HistoryScreen({super.key, required this.controller});
+  const HistoryScreen({
+    super.key,
+    required this.controller,
+    this.open = openPath,
+  });
 
   final HistoryController controller;
+  final void Function(String path) open;
 
   Future<void> _confirmClear(BuildContext context) async {
     final yes = await showDialog<bool>(
@@ -81,8 +87,11 @@ class HistoryScreen extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextButton(
-            onPressed: () =>
-                Process.run('explorer.exe', [p.dirname(entry.filePath)]),
+            onPressed: exists ? () => open(entry.filePath) : null,
+            child: const Text('Buka'),
+          ),
+          TextButton(
+            onPressed: () => open(p.dirname(entry.filePath)),
             child: const Text('Buka folder'),
           ),
           IconButton(
