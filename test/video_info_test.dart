@@ -11,6 +11,31 @@ VideoInfo load(String name) => VideoInfo.fromJson(
 );
 
 void main() {
+  test('judul part diambil dari analisis penuh', () {
+    const flat = VideoInfo(
+      id: 'BV1',
+      title: 'Judul',
+      parts: [
+        VideoPart(index: 1, title: 'P1', url: 'u?p=1'),
+        VideoPart(index: 2, title: 'P2', url: 'u?p=2'),
+      ],
+    );
+    final full = flat.withEntries({
+      'entries': [
+        {
+          'title': 'Judul p01 Pembuka',
+          'formats': [
+            {'vcodec': 'avc1', 'width': 1280, 'height': 720},
+          ],
+        },
+        {'title': 'Lain sama sekali'},
+      ],
+    });
+    expect(full.parts.map((p) => p.title), ['p01 Pembuka', 'Lain sama sekali']);
+    expect(full.heights, [720]);
+    expect(flat.withEntries({'entries': []}), same(flat));
+  });
+
   test('video tunggal', () {
     final info = load('video_single');
     expect(info.id, 'BV1TtUdzGEH1');

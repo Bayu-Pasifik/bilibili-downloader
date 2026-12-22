@@ -98,6 +98,43 @@ class VideoInfo {
     duration: duration,
   );
 
+  /// Playlist datar tidak membawa judul; diambil dari analisis penuh, yang
+  /// sekaligus membawa format dan thumbnail.
+  VideoInfo withEntries(Map<String, dynamic> full) {
+    final entries = [
+      for (final entry in full['entries'] as List<dynamic>? ?? const [])
+        if (entry is Map<String, dynamic>) entry,
+    ];
+    // Jumlah yang berbeda berarti urutannya tidak bisa dipercaya.
+    if (entries.length != parts.length) return this;
+    final first = VideoInfo.fromJson(entries.first, url: parts.first.url);
+    return VideoInfo(
+      id: id,
+      title: title,
+      heights: first.heights,
+      uploader: uploader ?? first.uploader,
+      thumbnailUrl: thumbnailUrl ?? first.thumbnailUrl,
+      duration: duration,
+      parts: [
+        for (final (i, part) in parts.indexed)
+          VideoPart(
+            index: part.index,
+            title: _partTitle(entries[i]['title'], title) ?? part.title,
+            url: part.url,
+            duration: _duration(entries[i]['duration']) ?? part.duration,
+          ),
+      ],
+    );
+  }
+
+  /// yt-dlp menamai part "Judul video p02 Nama part"; awalannya dibuang.
+  static String? _partTitle(Object? title, String videoTitle) {
+    if (title is! String || title.isEmpty) return null;
+    if (!title.startsWith(videoTitle)) return title;
+    final rest = title.substring(videoTitle.length).trim();
+    return rest.isEmpty ? title : rest;
+  }
+
   static int? _resolution(Map<String, dynamic> format) {
     final height = format['height'];
     if (height is! num) return null;

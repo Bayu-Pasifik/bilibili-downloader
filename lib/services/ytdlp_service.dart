@@ -53,6 +53,17 @@ List<String> analyzeArgs(String url, {List<String> cookies = const []}) => [
   url,
 ];
 
+/// Analisis penuh membuka setiap part, jadi dibatasi agar tidak terlalu lama.
+const maxDetailedParts = 30;
+
+List<String> detailArgs(String url, {List<String> cookies = const []}) => [
+  ..._baseArgs,
+  ...cookies,
+  '-J',
+  '--',
+  url,
+];
+
 List<String> downloadArgs(
   DownloadTask task, {
   required String ffmpegDir,
@@ -122,13 +133,32 @@ class YtDlpService implements Analyzer, Downloader {
 
   @override
   Future<VideoInfo> analyze(String url) async {
-    final info = await _analyzeOne(url);
+    final info = VideoInfo.fromJson(
+      await _json(analyzeArgs(url, cookies: cookies)),
+      url: url,
+    );
     if (info.heights.isNotEmpty) return info;
-    return info.withDetailsFrom(await _analyzeOne(info.parts.first.url));
+    if (info.parts.length <= maxDetailedParts) {
+      try {
+        final detailed = info.withEntries(
+          await _json(detailArgs(url, cookies: cookies)),
+        );
+        if (detailed.heights.isNotEmpty) return detailed;
+      } on YtDlpException {
+        // Judul part hanya pelengkap; lanjut dengan label P1, P2.
+      }
+    }
+    final first = info.parts.first.url;
+    return info.withDetailsFrom(
+      VideoInfo.fromJson(
+        await _json(analyzeArgs(first, cookies: cookies)),
+        url: first,
+      ),
+    );
   }
 
-  Future<VideoInfo> _analyzeOne(String url) async {
-    final process = await _spawn(analyzeArgs(url, cookies: cookies));
+  Future<Map<String, dynamic>> _json(List<String> args) async {
+    final process = await _spawn(args);
     final stdout = process.stdout.transform(_decoder).join();
     final stderr = process.stderr.transform(_decoder).join();
     final code = await process.exitCode.timeout(
@@ -142,10 +172,7 @@ class YtDlpService implements Analyzer, Downloader {
     final errors = redactCookies(await stderr);
     if (code != 0) throw YtDlpException(describeError(errors), errors);
     try {
-      return VideoInfo.fromJson(
-        jsonDecode(output) as Map<String, dynamic>,
-        url: url,
-      );
+      return jsonDecode(output) as Map<String, dynamic>;
     } on FormatException catch (e) {
       throw YtDlpException('Data video tidak bisa dibaca.', e.message);
     }

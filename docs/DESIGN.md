@@ -42,7 +42,7 @@ test/              satu file test per parser/service
 yt-dlp --ignore-config --encoding utf-8 -J --flat-playlist -- <url>
 ```
 
-Untuk video multi-part, hasilnya berupa playlist tanpa daftar format. Daftar resolusi diambil dengan analisis kedua pada part pertama.
+Untuk video multi-part, hasilnya berupa playlist tanpa daftar format. Sampai 30 part, analisis kedua tanpa `--flat-playlist` memberi judul part dan daftar resolusi; di atas itu resolusi diambil dari part pertama dan part diberi label nomor.
 
 **Download video**
 

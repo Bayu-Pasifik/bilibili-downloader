@@ -43,6 +43,9 @@ void main() {
     );
     expect(info.parts, hasLength(2));
     expect(info.heights, isNotEmpty);
+    expect(info.parts.map((p) => p.title), isNot(contains('P1')));
+    // ignore: avoid_print
+    print(info.parts.map((p) => p.title).toList());
   }, skip: !_live);
 
   test(
