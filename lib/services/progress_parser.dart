@@ -1,0 +1,45 @@
+sealed class OutputEvent {
+  const OutputEvent();
+}
+
+class ProgressEvent extends OutputEvent {
+  const ProgressEvent({this.percent, this.speed, this.eta});
+
+  final double? percent;
+  final double? speed;
+  final Duration? eta;
+}
+
+/// ffmpeg sedang menggabungkan atau mengonversi.
+class ProcessingEvent extends OutputEvent {
+  const ProcessingEvent();
+}
+
+class FileEvent extends OutputEvent {
+  const FileEvent(this.path);
+
+  final String path;
+}
+
+/// Membaca satu baris stdout yt-dlp sesuai template di ytdlp_service.
+OutputEvent? parseOutputLine(String line) {
+  if (line.startsWith('FILE|')) return FileEvent(line.substring(5));
+  if (line.startsWith('[Merger]') || line.startsWith('[ExtractAudio]')) {
+    return const ProcessingEvent();
+  }
+  final fields = line.split('|');
+  if (fields.length != 6 || fields.first != 'PROG') return null;
+
+  // yt-dlp menulis NA untuk nilai yang belum diketahui.
+  final [downloaded, total, estimate, speed, eta] = [
+    for (final field in fields.skip(1)) double.tryParse(field),
+  ];
+  final size = total ?? estimate;
+  return ProgressEvent(
+    percent: downloaded == null || size == null || size <= 0
+        ? null
+        : (downloaded / size).clamp(0.0, 1.0),
+    speed: speed,
+    eta: eta == null ? null : Duration(seconds: eta.round()),
+  );
+}
