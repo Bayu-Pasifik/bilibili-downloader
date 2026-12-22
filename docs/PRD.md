@@ -65,7 +65,7 @@ Satu orang di Windows 11 yang ingin menonton video secara offline.
 | Risiko | Dampak | Penanganan |
 |--------|--------|------------|
 | Bilibili mengubah situsnya | Download gagal | Perbarui `yt-dlp`, tampilkan versinya di Pengaturan. |
-| Tanpa login, kualitas dibatasi (umumnya 480p) | Pengguna mengira aplikasi rusak | Tampilkan keterangan; dukungan cookies di v1.1. Perlu diverifikasi di Task T0. |
+| Kualitas tertentu (1080P+, 4K) butuh login atau premium | Opsi tidak muncul | Tanpa login, 1080p tersedia pada video uji T0. Dukungan cookies di v1.1. |
 | Cookies Chrome/Edge sering gagal dibaca di Windows | Login tidak jalan | Utamakan `cookies.txt` atau Firefox. |
 | Pembatasan wilayah atau rate limit | Sebagian video gagal | Pesan error yang jelas, batasi 2 download bersamaan. |
 

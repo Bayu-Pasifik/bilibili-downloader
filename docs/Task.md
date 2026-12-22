@@ -4,13 +4,13 @@ Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Dikerjakan berurutan; satu fase
 
 ## Fase 0: Validasi
 
-- [ ] **T0** Pasang `yt-dlp` (`winget install yt-dlp.yt-dlp`). Jalankan perintah di DESIGN bagian 4 pada video biasa, multi-part, dan `b23.tv`. Simpan JSON, keluaran progress, dan pesan error sebagai fixture di `test/fixtures/`. Catat kualitas maksimum tanpa login.
+- [x] **T0** Pasang `yt-dlp` (`winget install yt-dlp.yt-dlp`). Jalankan perintah di DESIGN bagian 4 pada video biasa, multi-part, dan `b23.tv`. Simpan JSON, keluaran progress, dan pesan error sebagai fixture di `test/fixtures/`. Catat kualitas maksimum tanpa login.
 
 Verifikasi: satu file MP4 bervideo dan beraudio berhasil diunduh dari terminal.
 
 ## Fase 1: Fondasi
 
-- [ ] **T1** `git init`, commit kondisi awal.
+- [x] **T1** `git init`, commit kondisi awal.
 - [ ] **T2** Tambah dependensi, buat struktur folder, ganti template counter dengan kerangka aplikasi dan tema.
 - [ ] **T3** `url_validator.dart` + test.
 - [ ] **T4** `binary_locator.dart` + test (F7).
@@ -51,3 +51,13 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [ ] Riwayat download
 - [ ] Update `yt-dlp` dari aplikasi
 - [ ] Installer dengan binary bawaan
+
+## Catatan hasil
+
+**T0 (22 Desember 2026, `yt-dlp` 2026.12.12, `ffmpeg` 9.0)**
+
+- Video biasa, multi-part, dan `b23.tv` berhasil dianalisis. Unduhan MP4 480p (H.264 + AAC) dan MP3 berhasil.
+- Tanpa login, format sampai 1080p tersedia pada video yang diuji.
+- Entry multi-part dari `--flat-playlist` hanya berisi URL, tanpa judul. Part dilabeli "P1", "P2", dan seterusnya.
+- Playlist tidak membawa thumbnail maupun durasi; keduanya diambil dari analisis part pertama.
+- Video terhapus dan dibatasi wilayah bisa menghasilkan pesan yang sama.

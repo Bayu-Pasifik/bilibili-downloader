@@ -1,0 +1,4 @@
+ERROR: [BiliBili] 1GJ411x7h7: This video may be deleted or geo-restricted. You might want to try a VPN or a proxy server (with --proxy)
+ERROR: [BiliBiliBangumi] 267851: This video is not available from your location due to geo restriction
+ERROR: Unsupported URL: https://www.bilibili.com/en
+ERROR: [generic] x: Unable to download webpage: HTTPSConnection(host='nonexistent.invalid', port=443): Failed to resolve 'nonexistent.invalid' ([Errno 11001] getaddrinfo failed)
