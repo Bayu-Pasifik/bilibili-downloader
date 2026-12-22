@@ -7,7 +7,7 @@ import '../controllers/history_controller.dart';
 import '../models/history_entry.dart';
 import '../services/open_path.dart';
 
-class HistoryScreen extends StatelessWidget {
+class HistoryScreen extends StatefulWidget {
   const HistoryScreen({
     super.key,
     required this.controller,
@@ -16,6 +16,48 @@ class HistoryScreen extends StatelessWidget {
 
   final HistoryController controller;
   final void Function(String path) open;
+
+  @override
+  State<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends State<HistoryScreen> {
+  String _query = '';
+
+  HistoryController get controller => widget.controller;
+  void Function(String path) get open => widget.open;
+
+  Widget _list() {
+    final query = _query.trim().toLowerCase();
+    final found = [
+      for (final entry in controller.entries)
+        if (entry.title.toLowerCase().contains(query)) entry,
+    ];
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: TextField(
+            decoration: const InputDecoration(
+              hintText: 'Cari judul...',
+              prefixIcon: Icon(Icons.search),
+              isDense: true,
+            ),
+            onChanged: (value) => setState(() => _query = value),
+          ),
+        ),
+        Expanded(
+          child: found.isEmpty
+              ? const Center(child: Text('Tidak ada yang cocok.'))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: found.length,
+                  itemBuilder: (context, index) => _tile(found[index]),
+                ),
+        ),
+      ],
+    );
+  }
 
   Future<void> _confirmClear(BuildContext context) async {
     final yes = await showDialog<bool>(
@@ -62,12 +104,7 @@ class HistoryScreen extends StatelessWidget {
         ),
         body: controller.entries.isEmpty
             ? const Center(child: Text('Belum ada download yang selesai.'))
-            : ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: controller.entries.length,
-                itemBuilder: (context, index) =>
-                    _tile(controller.entries[index]),
-              ),
+            : _list(),
       ),
     );
   }
