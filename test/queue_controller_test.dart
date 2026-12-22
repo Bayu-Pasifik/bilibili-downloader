@@ -103,6 +103,19 @@ void main() {
     expect(queue.progress, isNull);
   });
 
+  test('jadwal menahan antrean sampai waktunya', () async {
+    add('a');
+    final task = queue.tasks.single;
+    queue.schedule(DateTime.now().add(const Duration(milliseconds: 100)));
+    await pumpEventQueue();
+    expect(task.status, DownloadStatus.queued);
+    add('b');
+    expect(downloader.handles, hasLength(1));
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(queue.startAt, isNull);
+    expect(downloader.handles, hasLength(3));
+  });
+
   test('tugas ganda diabaikan', () {
     add('a');
     add('a');

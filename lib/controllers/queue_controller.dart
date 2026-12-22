@@ -216,6 +216,50 @@ class QueueController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Antrean ditahan sampai waktu ini; null berarti tidak dijadwalkan.
+  DateTime? get startAt => _startAt;
+  DateTime? _startAt;
+  Timer? _startTimer;
+
+  bool get hasPending =>
+      tasks.any((t) => t.status == DownloadStatus.queued || t.isActive);
+
+  /// Yang sedang berjalan dihentikan dan ikut menunggu; null membatalkan
+  /// jadwal. Jadwal tidak disimpan setelah aplikasi ditutup.
+  void schedule(DateTime? time) {
+    _startTimer?.cancel();
+    _startAt = time;
+    if (time != null) {
+      for (final task in tasks) {
+        if (!task.isActive) continue;
+        unawaited(pause(task));
+        task
+          ..status = DownloadStatus.queued
+          ..percent = null
+          ..speed = null
+          ..eta = null
+          ..stream = 1;
+      }
+    }
+    _waitForStart();
+    notifyListeners();
+  }
+
+  /// Dicek berkala: timer panjang meleset bila PC sempat tidur.
+  void _waitForStart() {
+    final time = _startAt;
+    if (time == null) return _pump();
+    final left = time.difference(DateTime.now());
+    if (left <= Duration.zero) {
+      _startAt = null;
+      _pump();
+      notifyListeners();
+      return;
+    }
+    const step = Duration(seconds: 20);
+    _startTimer = Timer(left < step ? left : step, _waitForStart);
+  }
+
   /// Hanya yang sudah tidak berjalan yang bisa dibuang dari daftar.
   void remove(DownloadTask task) {
     if (task.status == DownloadStatus.queued || task.isActive) return;
@@ -259,7 +303,7 @@ class QueueController extends ChangeNotifier {
   }
 
   void _pump() {
-    if (_closing) return;
+    if (_closing || _startAt != null) return;
     for (final task in tasks) {
       if (_handles.length >= maxActive) return;
       if (task.status != DownloadStatus.queued || task.waiting) continue;
@@ -321,6 +365,7 @@ class QueueController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _startTimer?.cancel();
     for (final timer in _timers.values) {
       timer.cancel();
     }

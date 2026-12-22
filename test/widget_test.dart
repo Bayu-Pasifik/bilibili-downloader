@@ -27,7 +27,9 @@ BiliApp app(
   Analyzer analyzer, [
   Downloader? downloader,
   SettingsController? controller,
+  Future<void> Function()? shutDown,
 ]) => BiliApp(
+  shutDown: shutDown ?? () async => fail('PC tidak boleh dimatikan'),
   history: HistoryController(),
   analyzer: analyzer,
   downloader: downloader ?? FakeDownloader(),
@@ -41,6 +43,34 @@ Future<void> analyze(WidgetTester tester, String input) async {
 }
 
 void main() {
+  testWidgets('PC dimatikan setelah antrean selesai, bisa dibatalkan', (
+    tester,
+  ) async {
+    var off = 0;
+    final downloader = FakeDownloader();
+    await tester.pumpWidget(
+      app(FakeAnalyzer(sampleInfo), downloader, null, () async => off++),
+    );
+    await analyze(tester, 'BV1TtUdzGEH1');
+
+    Future<void> run({required bool cancel}) async {
+      await tester.tap(find.text('Download'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Matikan PC setelah selesai'));
+      await tester.pump();
+      downloader.handles.last.completer.complete('file');
+      await tester.pump(const Duration(seconds: 1));
+      if (cancel) await tester.tap(find.text('Jangan matikan'));
+      await tester.pump(const Duration(seconds: 61));
+      await tester.pumpAndSettle();
+    }
+
+    await run(cancel: true);
+    expect(off, 0);
+    await run(cancel: false);
+    expect(off, 1);
+  });
+
   testWidgets('alamat proxy yang salah ditolak', (tester) async {
     final controller = settings();
     await tester.pumpWidget(app(FakeAnalyzer(), null, controller));

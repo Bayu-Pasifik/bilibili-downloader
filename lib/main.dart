@@ -16,6 +16,7 @@ import 'services/history_store.dart';
 import 'services/migrate_data.dart';
 import 'services/notifier.dart';
 import 'services/open_path.dart';
+import 'services/power.dart';
 import 'services/queue_store.dart';
 import 'services/settings_store.dart';
 import 'services/ytdlp_service.dart';
@@ -75,6 +76,7 @@ class BiliApp extends StatelessWidget {
     this.queueStore,
     this.notify,
     this.open = openPath,
+    this.shutDown = powerOff,
     this.restoredTasks = const [],
   });
 
@@ -85,6 +87,7 @@ class BiliApp extends StatelessWidget {
   final QueueStore? queueStore;
   final void Function(String title, String body)? notify;
   final void Function(String path) open;
+  final Future<void> Function() shutDown;
   final List<DownloadTask> restoredTasks;
 
   @override
@@ -102,6 +105,7 @@ class BiliApp extends StatelessWidget {
         restoredTasks: restoredTasks,
         notify: notify,
         open: open,
+        shutDown: shutDown,
       ),
     );
   }

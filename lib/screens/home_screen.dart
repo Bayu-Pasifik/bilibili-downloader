@@ -16,6 +16,7 @@ import '../services/app_updater.dart';
 import '../services/disk_space.dart';
 import '../services/folder_name.dart';
 import '../services/open_path.dart';
+import '../services/power.dart';
 import '../services/queue_store.dart';
 import '../services/text_drop.dart';
 import '../services/tray.dart';
@@ -24,6 +25,7 @@ import '../services/ytdlp_service.dart';
 import '../widgets/dependency_banner.dart';
 import '../widgets/error_detail.dart';
 import '../widgets/format.dart';
+import '../widgets/power_off_dialog.dart';
 import '../widgets/queue_tile.dart';
 import '../widgets/url_bar.dart';
 import '../widgets/video_card.dart';
@@ -40,6 +42,7 @@ class HomeScreen extends StatefulWidget {
     this.queueStore,
     this.notify,
     this.open = openPath,
+    this.shutDown = powerOff,
     this.restoredTasks = const [],
   });
 
@@ -50,6 +53,9 @@ class HomeScreen extends StatefulWidget {
   final QueueStore? queueStore;
   final void Function(String title, String body)? notify;
   final void Function(String path) open;
+
+  /// Mematikan PC.
+  final Future<void> Function() shutDown;
   final List<DownloadTask> restoredTasks;
 
   @override
@@ -76,11 +82,15 @@ class _HomeScreenState extends State<HomeScreen> {
           finishedAt: DateTime.now(),
         ),
       );
+      _afterTask();
     },
-    onFailed: (task) => widget.notify?.call(
-      'Download gagal',
-      '${task.title}: ${task.errorMessage}',
-    ),
+    onFailed: (task) {
+      widget.notify?.call(
+        'Download gagal',
+        '${task.title}: ${task.errorMessage}',
+      );
+      _afterTask();
+    },
   );
   late final AppLifecycleListener _lifecycle;
   final _updater = AppUpdater();
@@ -156,6 +166,45 @@ class _HomeScreenState extends State<HomeScreen> {
       _offered = null;
     });
     if (analyze) _analyze.analyze(links);
+  }
+
+  /// Hanya berlaku selama aplikasi terbuka, agar PC tidak mati tanpa diminta.
+  bool _powerOffWhenDone = false;
+
+  Future<void> _afterTask() async {
+    if (!_powerOffWhenDone || _queue.hasPending || !mounted) return;
+    widget.notify?.call('Download selesai', 'PC akan dimatikan.');
+    final go = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PowerOffDialog(),
+    );
+    if (!mounted) return;
+    setState(() => _powerOffWhenDone = false);
+    // Download baru selama hitung mundur membatalkan.
+    if (go != true || _queue.hasPending) return;
+    await _queue.shutdown();
+    await widget.shutDown();
+  }
+
+  Future<void> _schedule() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+      helpText: 'Mulai download pukul',
+    );
+    if (picked == null) return;
+    final now = DateTime.now();
+    var time = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      picked.hour,
+      picked.minute,
+    );
+    // Jam yang sudah lewat berarti besok.
+    if (!time.isAfter(now)) time = time.add(const Duration(days: 1));
+    _queue.schedule(time);
   }
 
   int _percent = -1;
@@ -362,7 +411,29 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Text('Antrean', style: Theme.of(context).textTheme.titleMedium),
         Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            if (_queue.hasPending) ...[
+              FilterChip(
+                label: const Text('Matikan PC setelah selesai'),
+                selected: _powerOffWhenDone,
+                onSelected: (value) =>
+                    setState(() => _powerOffWhenDone = value),
+              ),
+              if (_queue.startAt case final time?)
+                TextButton(
+                  onPressed: () => _queue.schedule(null),
+                  child: Text(
+                    'Terjadwal ${TimeOfDay.fromDateTime(time).format(context)}'
+                    ', mulai sekarang',
+                  ),
+                )
+              else
+                TextButton(
+                  onPressed: _schedule,
+                  child: const Text('Jadwalkan'),
+                ),
+            ],
             if (_queue.canPauseAll)
               TextButton(
                 onPressed: _queue.pauseAll,
