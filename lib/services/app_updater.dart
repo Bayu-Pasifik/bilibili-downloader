@@ -49,6 +49,28 @@ bool isNewer(String candidate, String current) {
   return false;
 }
 
+const _downloadPrefix = 'bili_update';
+
+/// Menghapus installer sisa update. Yang masih terkunci (installer belum
+/// selesai) dibiarkan dan dicoba lagi saat aplikasi dibuka berikutnya.
+Future<void> removeOldDownloads([Directory? temp]) async {
+  try {
+    await for (final entry in (temp ?? Directory.systemTemp).list()) {
+      if (entry is! Directory ||
+          !p.basename(entry.path).startsWith(_downloadPrefix)) {
+        continue;
+      }
+      try {
+        await entry.delete(recursive: true);
+      } on FileSystemException {
+        // Masih dipakai.
+      }
+    }
+  } on FileSystemException {
+    // Folder temp tidak bisa dibaca; tidak penting.
+  }
+}
+
 bool _isGitHub(Uri url) => url.scheme == 'https' && url.host == 'github.com';
 
 class AppUpdater {
@@ -115,7 +137,7 @@ class AppUpdater {
     if (response.statusCode != HttpStatus.ok) {
       throw UpdateException('Unduhan gagal (${response.statusCode}).');
     }
-    final dir = await Directory.systemTemp.createTemp('bili_update');
+    final dir = await Directory.systemTemp.createTemp(_downloadPrefix);
     final file = File(p.join(dir.path, 'update.exe'));
     final sink = file.openWrite();
     var received = 0;

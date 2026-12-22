@@ -20,6 +20,26 @@ void main() {
     expect(isNewer('0.9.0', '1.0.0'), isFalse);
   });
 
+  test('sisa unduhan dihapus, folder lain dibiarkan', () async {
+    final temp = Directory.systemTemp.createTempSync('bili_clean');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    Directory make(String name) =>
+        Directory('${temp.path}/$name')..createSync();
+    final old = make('bili_update123');
+    File('${old.path}/update.exe').writeAsStringSync('x');
+    final locked = make('bili_update456');
+    final handle = File('${locked.path}/update.exe')
+        .openSync(mode: FileMode.write);
+    final other = make('lain');
+
+    await removeOldDownloads(temp);
+    expect(old.existsSync(), isFalse);
+    expect(other.existsSync(), isTrue);
+    handle.closeSync();
+    await removeOldDownloads(temp);
+    expect(locked.existsSync(), isFalse);
+  });
+
   test('cek dan unduh, file yang tidak cocok ditolak', () async {
     final body = utf8.encode('installer');
     var digest = 'sha256:${sha256.convert(body)}';

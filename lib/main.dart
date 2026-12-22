@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import 'controllers/history_controller.dart';
 import 'controllers/settings_controller.dart';
 import 'models/download_task.dart';
 import 'screens/home_screen.dart';
+import 'services/app_updater.dart';
 import 'services/engine.dart';
 import 'services/history_store.dart';
 import 'services/migrate_data.dart';
@@ -48,6 +50,8 @@ Future<void> main() async {
   final restoredTasks = await queueStore.load();
   final notifier = Notifier();
   await notifier.setup();
+  // Ditunda: sesaat setelah update, installer masih memegang filenya.
+  Timer(const Duration(seconds: 15), removeOldDownloads);
   runApp(
     BiliApp(
       analyzer: engine,
