@@ -51,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   late final _queue = QueueController(
     widget.downloader,
+    maxActive: widget.settings.settings.maxActive,
     store: widget.queueStore,
     restored: widget.restoredTasks,
     onDone: (task) {
@@ -75,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _queue.tasks;
+    widget.settings.addListener(_applyLimit);
     // Menutup jendela tidak boleh meninggalkan yt-dlp dan ffmpeg hidup.
     _lifecycle = AppLifecycleListener(
       onExitRequested: () async {
@@ -83,6 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
+
+  void _applyLimit() => _queue.maxActive = widget.settings.settings.maxActive;
 
   void _download(
     VideoInfo info,
@@ -112,6 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    widget.settings.removeListener(_applyLimit);
     _lifecycle.dispose();
     _queue.dispose();
     _analyze.dispose();

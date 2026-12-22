@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/settings_controller.dart';
+import '../models/settings.dart';
 import '../services/updater.dart';
 
 enum _Login { none, file, firefox }
@@ -85,6 +86,19 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: (value) => controller.update(
                     s.copyWith(maxHeight: () => value == 0 ? null : value),
                   ),
+                ),
+              ),
+              ListTile(
+                title: const Text('Download bersamaan'),
+                trailing: DropdownButton<int>(
+                  key: const ValueKey('maxActive'),
+                  value: s.maxActive,
+                  items: [
+                    for (var i = 1; i <= maxParallelDownloads; i++)
+                      DropdownMenuItem(value: i, child: Text('$i')),
+                  ],
+                  onChanged: (value) =>
+                      controller.update(s.copyWith(maxActive: value)),
                 ),
               ),
               ListTile(

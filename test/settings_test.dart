@@ -43,4 +43,15 @@ void main() {
     store.file.writeAsStringSync('{rusak');
     expect((await store.load()).outputDir, 'bawaan');
   });
+
+  test('jumlah download bersamaan dibatasi 1 sampai 5', () {
+    int load(Object? value) => Settings.fromJson({
+      'maxActive': value,
+    }, defaultOutputDir: 'o').maxActive;
+    expect([load(null), load(0), load(4), load(99)], [2, 1, 4, 5]);
+    expect(
+      const Settings(outputDir: 'o', maxActive: 3).toJson()['maxActive'],
+      3,
+    );
+  });
 }

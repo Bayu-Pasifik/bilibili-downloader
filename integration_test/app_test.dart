@@ -50,12 +50,13 @@ void main() {
 
   BiliApp app({
     HistoryController? history,
+    SettingsController? settings,
     QueueStore? queueStore,
     List<DownloadTask> restored = const [],
     void Function(String, String)? notify,
     void Function(String)? open,
   }) {
-    final settings = SettingsController(Settings(outputDir: dir.path));
+    settings ??= SettingsController(Settings(outputDir: dir.path));
     final engine = Engine(settings);
     return BiliApp(
       analyzer: engine,
@@ -117,6 +118,43 @@ void main() {
     await waitFor(tester, find.text('Selesai'));
     expect(dir.listSync().where((f) => f.path.endsWith('.mp3')), hasLength(2));
     expect(File(history.entries.single.filePath).existsSync(), isTrue);
+  });
+
+  testWidgets('batas download bersamaan diubah dari Pengaturan', (
+    tester,
+  ) async {
+    final restored = [
+      for (final (i, id) in ['BV1TtUdzGEH1', 'BV1P24y1a7Lt'].indexed)
+        DownloadTask(
+          id: i + 1,
+          url: 'https://www.bilibili.com/video/$id',
+          title: id,
+          quality: const Quality.audio(),
+          outputDir: dir.path,
+        ),
+    ];
+    final settings = SettingsController(
+      Settings(outputDir: dir.path, maxActive: 1),
+    );
+    await tester.pumpWidget(app(settings: settings, restored: restored));
+    await tester.pump();
+    expect(find.text('Menunggu giliran'), findsOneWidget);
+
+    // pumpAndSettle tidak dipakai: progress bar bisa beranimasi terus.
+    Future<void> settle() => tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byTooltip('Pengaturan'));
+    await settle();
+    await settle();
+    await tester.tap(find.byKey(const ValueKey('maxActive')));
+    await settle();
+    await tester.tap(find.text('2').last);
+    await settle();
+    expect(settings.settings.maxActive, 2);
+    await tester.tap(find.byType(BackButton));
+    await settle();
+    await settle();
+    expect(find.text('Menunggu giliran'), findsNothing);
+    await waitFor(tester, find.text('Selesai'), count: 2);
   });
 
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {

@@ -62,6 +62,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [x] Danmaku ke `.ass`
 - [x] Tempel banyak link
 - [x] Semua part video multi-part di koleksi/channel
+- [x] Jumlah download bersamaan bisa diatur
 - [x] ID aplikasi `com.example` diganti (data lama disalin)
 
 ## Catatan hasil

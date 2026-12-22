@@ -10,7 +10,7 @@ import '../services/ytdlp_service.dart';
 class QueueController extends ChangeNotifier {
   QueueController(
     this._downloader, {
-    this.maxActive = 2,
+    this._maxActive = 2,
     this.onDone,
     this.onFailed,
     this.store,
@@ -28,7 +28,17 @@ class QueueController extends ChangeNotifier {
   String _saved = '';
 
   final Downloader _downloader;
-  final int maxActive;
+  int _maxActive;
+  int get maxActive => _maxActive;
+
+  /// Menurunkan batas tidak menghentikan yang sedang berjalan.
+  set maxActive(int value) {
+    if (value == _maxActive) return;
+    _maxActive = value;
+    _pump();
+    notifyListeners();
+  }
+
   final void Function(DownloadTask task)? onDone;
   final void Function(DownloadTask task)? onFailed;
 

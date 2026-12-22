@@ -98,4 +98,22 @@ void main() {
     expect(task.status, DownloadStatus.failed);
     expect(task.errorMessage, 'Disk penuh.');
   });
+
+  test('batas bisa diubah saat berjalan', () {
+    final downloader = FakeDownloader();
+    final queue = QueueController(downloader, maxActive: 1);
+    for (final url in ['a', 'b', 'c']) {
+      queue.add(
+        url: url,
+        title: url,
+        quality: const Quality.video(),
+        outputDir: 'o',
+      );
+    }
+    expect(downloader.handles, hasLength(1));
+    queue.maxActive = 3;
+    expect(downloader.handles, hasLength(3));
+    queue.maxActive = 1;
+    expect(queue.tasks.where((t) => t.isActive), hasLength(3));
+  });
 }

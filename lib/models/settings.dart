@@ -1,5 +1,9 @@
+/// Lebih dari ini Bilibili cenderung menolak permintaan.
+const maxParallelDownloads = 5;
+
 class Settings {
   const Settings({
+    this.maxActive = 2,
     required this.outputDir,
     this.maxHeight,
     this.ytdlpPath,
@@ -19,7 +23,9 @@ class Settings {
     }
 
     final height = json['maxHeight'];
+    final active = json['maxActive'];
     return Settings(
+      maxActive: active is int ? active.clamp(1, maxParallelDownloads) : 2,
       outputDir: text('outputDir') ?? defaultOutputDir,
       maxHeight: height is int ? height : null,
       ytdlpPath: text('ytdlpPath'),
@@ -30,6 +36,9 @@ class Settings {
   }
 
   final String outputDir;
+
+  /// Jumlah download yang berjalan bersamaan.
+  final int maxActive;
 
   /// Resolusi bawaan; null berarti tertinggi.
   final int? maxHeight;
@@ -46,6 +55,7 @@ class Settings {
   /// Field nullable dibungkus fungsi agar bisa dikosongkan.
   Settings copyWith({
     String? outputDir,
+    int? maxActive,
     int? Function()? maxHeight,
     String? Function()? ytdlpPath,
     String? Function()? ffmpegPath,
@@ -53,6 +63,7 @@ class Settings {
     bool? firefoxCookies,
   }) => Settings(
     outputDir: outputDir ?? this.outputDir,
+    maxActive: maxActive ?? this.maxActive,
     maxHeight: maxHeight != null ? maxHeight() : this.maxHeight,
     ytdlpPath: ytdlpPath != null ? ytdlpPath() : this.ytdlpPath,
     ffmpegPath: ffmpegPath != null ? ffmpegPath() : this.ffmpegPath,
@@ -62,6 +73,7 @@ class Settings {
 
   Map<String, dynamic> toJson() => {
     'outputDir': outputDir,
+    'maxActive': maxActive,
     'maxHeight': maxHeight,
     'ytdlpPath': ytdlpPath,
     'ffmpegPath': ffmpegPath,
