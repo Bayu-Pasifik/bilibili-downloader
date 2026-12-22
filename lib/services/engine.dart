@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import '../controllers/settings_controller.dart';
 import '../models/download_task.dart';
 import '../models/video_info.dart';
@@ -18,7 +20,17 @@ class Engine implements Analyzer, Downloader {
         '${_settings.missing.join(' dan ')} tidak ditemukan.',
       );
     }
-    return YtDlpService(ytdlpPath: ytdlp, ffmpegPath: ffmpeg);
+    final s = _settings.settings;
+    final file = s.cookiesFile;
+    // yt-dlp diam-diam membuat file kosong bila path-nya tidak ada.
+    if (file != null && !File(file).existsSync()) {
+      throw YtDlpException('File cookies tidak ditemukan. Cek Pengaturan.');
+    }
+    return YtDlpService(
+      ytdlpPath: ytdlp,
+      ffmpegPath: ffmpeg,
+      cookies: cookieArgs(file: file, firefox: s.firefoxCookies),
+    );
   }
 
   @override

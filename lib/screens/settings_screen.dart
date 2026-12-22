@@ -4,7 +4,8 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/settings_controller.dart';
-import '../models/settings.dart';
+
+enum _Login { none, file, firefox }
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.controller});
@@ -18,15 +19,7 @@ class SettingsScreen extends StatelessWidget {
       initialDirectory: controller.settings.outputDir,
     );
     if (path == null) return;
-    final s = controller.settings;
-    await controller.update(
-      Settings(
-        outputDir: path,
-        maxHeight: s.maxHeight,
-        ytdlpPath: s.ytdlpPath,
-        ffmpegPath: s.ffmpegPath,
-      ),
-    );
+    await controller.update(controller.settings.copyWith(outputDir: path));
   }
 
   Future<String?> _pickExe() async {
@@ -36,6 +29,25 @@ class SettingsScreen extends StatelessWidget {
       ],
     );
     return file?.path;
+  }
+
+  Future<void> _setLogin(_Login login) async {
+    String? path;
+    if (login == _Login.file) {
+      final file = await openFile(
+        acceptedTypeGroups: const [
+          XTypeGroup(label: 'Cookies', extensions: ['txt']),
+        ],
+      );
+      if (file == null) return;
+      path = file.path;
+    }
+    await controller.update(
+      controller.settings.copyWith(
+        cookiesFile: () => path,
+        firefoxCookies: login == _Login.firefox,
+      ),
+    );
   }
 
   @override
@@ -70,13 +82,39 @@ class SettingsScreen extends StatelessWidget {
                       ),
                   ],
                   onChanged: (value) => controller.update(
-                    Settings(
-                      outputDir: s.outputDir,
-                      maxHeight: value == 0 ? null : value,
-                      ytdlpPath: s.ytdlpPath,
-                      ffmpegPath: s.ffmpegPath,
-                    ),
+                    s.copyWith(maxHeight: () => value == 0 ? null : value),
                   ),
+                ),
+              ),
+              ListTile(
+                title: const Text('Login (cookies)'),
+                subtitle: Text(
+                  s.cookiesFile ??
+                      (s.firefoxCookies
+                          ? 'Memakai akun yang login di Firefox'
+                          : 'Tanpa login; 1080p dan subtitle bisa tidak muncul'),
+                ),
+                trailing: DropdownButton<_Login>(
+                  value: s.cookiesFile != null
+                      ? _Login.file
+                      : s.firefoxCookies
+                      ? _Login.firefox
+                      : _Login.none,
+                  items: const [
+                    DropdownMenuItem(
+                      value: _Login.none,
+                      child: Text('Tanpa login'),
+                    ),
+                    DropdownMenuItem(
+                      value: _Login.file,
+                      child: Text('File cookies.txt'),
+                    ),
+                    DropdownMenuItem(
+                      value: _Login.firefox,
+                      child: Text('Firefox'),
+                    ),
+                  ],
+                  onChanged: (value) => _setLogin(value!),
                 ),
               ),
               _BinaryTile(
@@ -88,21 +126,11 @@ class SettingsScreen extends StatelessWidget {
                   final path = await _pickExe();
                   if (path == null) return;
                   await controller.update(
-                    Settings(
-                      outputDir: s.outputDir,
-                      maxHeight: s.maxHeight,
-                      ytdlpPath: path,
-                      ffmpegPath: s.ffmpegPath,
-                    ),
+                    controller.settings.copyWith(ytdlpPath: () => path),
                   );
                 },
-                onReset: () => controller.update(
-                  Settings(
-                    outputDir: s.outputDir,
-                    maxHeight: s.maxHeight,
-                    ffmpegPath: s.ffmpegPath,
-                  ),
-                ),
+                onReset: () =>
+                    controller.update(s.copyWith(ytdlpPath: () => null)),
               ),
               _BinaryTile(
                 name: 'ffmpeg',
@@ -113,21 +141,11 @@ class SettingsScreen extends StatelessWidget {
                   final path = await _pickExe();
                   if (path == null) return;
                   await controller.update(
-                    Settings(
-                      outputDir: s.outputDir,
-                      maxHeight: s.maxHeight,
-                      ytdlpPath: s.ytdlpPath,
-                      ffmpegPath: path,
-                    ),
+                    controller.settings.copyWith(ffmpegPath: () => path),
                   );
                 },
-                onReset: () => controller.update(
-                  Settings(
-                    outputDir: s.outputDir,
-                    maxHeight: s.maxHeight,
-                    ytdlpPath: s.ytdlpPath,
-                  ),
-                ),
+                onReset: () =>
+                    controller.update(s.copyWith(ffmpegPath: () => null)),
               ),
             ],
           );

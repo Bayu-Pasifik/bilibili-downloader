@@ -33,18 +33,35 @@ abstract class Downloader {
 
 const _baseArgs = ['--ignore-config', '--encoding', 'utf-8'];
 
-List<String> analyzeArgs(String url) => [
+List<String> cookieArgs({String? file, bool firefox = false}) => [
+  if (file != null) ...['--cookies', file],
+  if (file == null && firefox) ...['--cookies-from-browser', 'firefox'],
+];
+
+/// yt-dlp mengutip baris cookies yang rusak apa adanya; jangan ditampilkan.
+String redactCookies(String stderr) => stderr
+    .split('\n')
+    .where((line) => !line.contains('skipping cookie file entry'))
+    .join('\n');
+
+List<String> analyzeArgs(String url, {List<String> cookies = const []}) => [
   ..._baseArgs,
+  ...cookies,
   '-J',
   '--flat-playlist',
   '--',
   url,
 ];
 
-List<String> downloadArgs(DownloadTask task, {required String ffmpegDir}) {
+List<String> downloadArgs(
+  DownloadTask task, {
+  required String ffmpegDir,
+  List<String> cookies = const [],
+}) {
   final quality = task.quality;
   return [
     ..._baseArgs,
+    ...cookies,
     '--newline',
     '--no-playlist',
     if (quality.audioOnly) ...[
@@ -84,10 +101,15 @@ abstract class Analyzer {
 }
 
 class YtDlpService implements Analyzer, Downloader {
-  YtDlpService({required this.ytdlpPath, required this.ffmpegPath});
+  YtDlpService({
+    required this.ytdlpPath,
+    required this.ffmpegPath,
+    this.cookies = const [],
+  });
 
   final String ytdlpPath;
   final String ffmpegPath;
+  final List<String> cookies;
 
   @override
   Future<VideoInfo> analyze(String url) async {
@@ -97,7 +119,7 @@ class YtDlpService implements Analyzer, Downloader {
   }
 
   Future<VideoInfo> _analyzeOne(String url) async {
-    final process = await _spawn(analyzeArgs(url));
+    final process = await _spawn(analyzeArgs(url, cookies: cookies));
     final stdout = process.stdout.transform(_decoder).join();
     final stderr = process.stderr.transform(_decoder).join();
     final code = await process.exitCode.timeout(
@@ -108,7 +130,7 @@ class YtDlpService implements Analyzer, Downloader {
       },
     );
     final output = await stdout;
-    final errors = await stderr;
+    final errors = redactCookies(await stderr);
     if (code != 0) throw YtDlpException(describeError(errors), errors);
     try {
       return VideoInfo.fromJson(
@@ -132,7 +154,7 @@ class YtDlpService implements Analyzer, Downloader {
   DownloadHandle start(DownloadTask task, void Function(OutputEvent) onEvent) =>
       _ProcessDownload(
         this,
-        downloadArgs(task, ffmpegDir: p.dirname(ffmpegPath)),
+        downloadArgs(task, ffmpegDir: p.dirname(ffmpegPath), cookies: cookies),
         onEvent,
       );
 }
@@ -188,7 +210,7 @@ class _ProcessDownload implements DownloadHandle {
     await Future.wait([stdout, stderr]);
 
     if (_cancelled) throw YtDlpException('Dibatalkan.');
-    final detail = errors.join('\n');
+    final detail = redactCookies(errors.join('\n'));
     if (code != 0) throw YtDlpException(describeError(detail), detail);
     final path = filePath;
     if (path == null) {

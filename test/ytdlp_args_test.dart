@@ -33,6 +33,27 @@ void main() {
     expect(args, isNot(contains('--merge-output-format')));
   });
 
+  test('cookies dari file atau Firefox', () {
+    expect(cookieArgs(), isEmpty);
+    expect(cookieArgs(file: 'c.txt', firefox: true), ['--cookies', 'c.txt']);
+    expect(cookieArgs(firefox: true), ['--cookies-from-browser', 'firefox']);
+    final args = downloadArgs(
+      task(const Quality.video()),
+      ffmpegDir: 'f',
+      cookies: cookieArgs(file: 'c.txt'),
+    );
+    expect(args, containsAllInOrder(['--cookies', 'c.txt', '--']));
+  });
+
+  test('baris cookies rusak tidak ikut ke log', () {
+    expect(
+      redactCookies(
+        "WARNING: skipping cookie file entry due to x: 'rahasia'\nERROR: y",
+      ),
+      'ERROR: y',
+    );
+  });
+
   test('analisis', () {
     expect(analyzeArgs('u').sublist(3), ['-J', '--flat-playlist', '--', 'u']);
   });

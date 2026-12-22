@@ -77,7 +77,8 @@ Urutan: path manual di Pengaturan, folder `bin/` di sebelah `.exe`, `PATH`, lalu
 
 - Host URL dibatasi ke `bilibili.com`, `b23.tv`, dan `bilibili.tv`.
 - Nama file disanitasi oleh `yt-dlp` (`--windows-filenames`).
-- Log tidak menyimpan isi cookies.
+- Log tidak menyimpan isi cookies; baris cookies rusak yang dikutip `yt-dlp` dibuang dari detail error.
+- Login memakai `--cookies <file>` atau `--cookies-from-browser firefox`. Yang disimpan hanya path file. `yt-dlp` dapat menulis ulang file cookies tersebut.
 
 ## 8. Desain UI
 

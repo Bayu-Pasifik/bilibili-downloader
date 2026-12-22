@@ -4,6 +4,9 @@ String describeError(String stderr) {
   bool has(String pattern) => RegExp(pattern).hasMatch(text);
 
   // Urutan penting: pesan spesifik dicek lebih dulu.
+  if (has('cookies database|netscape format|failed to load cookies')) {
+    return 'Cookies tidak bisa dibaca. Cek pilihan login di Pengaturan.';
+  }
   if (has('geo restriction|not available from your location')) {
     return 'Video dibatasi di wilayahmu.';
   }

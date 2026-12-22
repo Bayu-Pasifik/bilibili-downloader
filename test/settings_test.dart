@@ -30,6 +30,14 @@ void main() {
     expect(settings.maxHeight, 720);
   });
 
+  test('pilihan login tersimpan dan bisa dikosongkan', () async {
+    const base = Settings(outputDir: 'x');
+    await store.save(base.copyWith(cookiesFile: () => 'c.txt'));
+    final settings = await store.load();
+    expect(settings.cookiesFile, 'c.txt');
+    expect(settings.copyWith(cookiesFile: () => null).cookiesFile, isNull);
+  });
+
   test('file rusak memakai bawaan', () async {
     await store.save(const Settings(outputDir: 'x'));
     store.file.writeAsStringSync('{rusak');

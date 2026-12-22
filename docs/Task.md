@@ -46,7 +46,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 
 ## Fase 5: v1.1 (setelah MVP disetujui)
 
-- [ ] Cookies/login
+- [x] Cookies/login
 - [ ] Subtitle dan danmaku
 - [ ] Riwayat download
 - [ ] Update `yt-dlp` dari aplikasi

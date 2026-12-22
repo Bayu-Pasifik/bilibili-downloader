@@ -9,6 +9,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 - Video multi-part: pilih part yang mau diunduh
 - Antrean dengan progress, batal, dan ulangi (maksimal 2 bersamaan)
 - Folder tujuan dan kualitas bawaan bisa diatur
+- Login lewat file `cookies.txt` atau Firefox (Pengaturan)
 
 ## Persiapan
 
@@ -49,7 +50,7 @@ Baris terakhir mengakses Bilibili sungguhan, jadi butuh internet, `yt-dlp`, dan 
 
 ## Batasan
 
-- Belum ada login, sehingga kualitas yang butuh akun atau premium tidak tersedia.
+- Kualitas premium dan subtitle butuh login. Cookies Chrome/Edge tidak didukung; `cookies.txt` berisi sesi akunmu, jangan dibagikan.
 - Video yang dibatasi wilayah atau sudah dihapus tidak bisa diunduh.
 - Hanya diuji di Windows 11.
 
