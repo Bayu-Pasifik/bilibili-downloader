@@ -5,14 +5,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controllers/settings_controller.dart';
 import '../models/settings.dart';
+import '../services/app_updater.dart';
 import '../services/updater.dart';
+import '../widgets/app_update_tile.dart';
 
 enum _Login { none, file, firefox }
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.controller});
+  const SettingsScreen({
+    super.key,
+    required this.controller,
+    required this.updater,
+    required this.onInstall,
+  });
 
   final SettingsController controller;
+  final AppUpdater updater;
+  final Future<void> Function(Future<void> Function() install) onInstall;
 
   static const _heights = [2160, 1440, 1080, 720, 480, 360];
 
@@ -163,6 +172,7 @@ class SettingsScreen extends StatelessWidget {
                 onReset: () =>
                     controller.update(s.copyWith(ffmpegPath: () => null)),
               ),
+              AppUpdateTile(updater: updater, onInstall: onInstall),
             ],
           );
         },

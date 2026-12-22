@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import '../controllers/settings_controller.dart';
 import '../models/download_task.dart';
 import '../models/history_entry.dart';
 import '../models/video_info.dart';
+import '../services/app_updater.dart';
 import '../services/open_path.dart';
 import '../services/queue_store.dart';
 import '../services/ytdlp_service.dart';
@@ -71,6 +73,37 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   );
   late final AppLifecycleListener _lifecycle;
+  final _updater = AppUpdater();
+
+  Future<void> _installUpdate(Future<void> Function() install) async {
+    if (_queue.tasks.any((t) => t.isActive)) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Perbarui sekarang?'),
+          content: const Text(
+            'Download yang berjalan dihentikan, lalu diulang setelah '
+            'aplikasi terbuka lagi.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Nanti'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Perbarui'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    // Installer dulu: bila gagal dijalankan, antrean tidak ikut terhenti.
+    await install();
+    await _queue.shutdown();
+    exit(0);
+  }
 
   @override
   void initState() {
@@ -148,7 +181,11 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
-                builder: (_) => SettingsScreen(controller: widget.settings),
+                builder: (_) => SettingsScreen(
+                  controller: widget.settings,
+                  updater: _updater,
+                  onInstall: _installUpdate,
+                ),
               ),
             ),
           ),

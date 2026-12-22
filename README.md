@@ -16,6 +16,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 - Buka hasil langsung dari antrean atau riwayat
 - Riwayat download yang tersimpan antar sesi
 - Folder tujuan dan kualitas bawaan bisa diatur
+- Cek dan pasang versi baru dari Pengaturan (hanya versi installer)
 - Login lewat file `cookies.txt` atau Firefox (Pengaturan)
 
 ## Persiapan
@@ -48,6 +49,12 @@ powershell -ExecutionPolicy Bypass -File tool\package.ps1
 ```
 
 Hasilnya di `build\dist\`. `yt-dlp`, `ffmpeg`, dan `ffprobe` dari `PATH` ikut disertakan; tambahkan `-NoTools` untuk melewatinya.
+
+Rilis versi baru: naikkan `version` di `pubspec.yaml` dan `appVersion` di `lib/services/app_updater.dart`, jalankan `package.ps1`, lalu unggah hanya installer update:
+
+```
+gh release create v1.1.0 build\dist\BilibiliDownloader-1.1.0-update.exe
+```
 
 ## Test
 

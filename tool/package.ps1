@@ -1,4 +1,4 @@
-# Membuat zip portable dan installer di build\dist.
+# Membuat zip portable, installer, dan installer update di build\dist.
 #   powershell -File tool\package.ps1            (menyertakan yt-dlp dan ffmpeg)
 #   powershell -File tool\package.ps1 -NoTools   (tanpa keduanya)
 param([switch]$NoTools)
@@ -25,6 +25,21 @@ foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
     Copy-Item (Join-Path $env:SystemRoot "System32\$dll") $stage
 }
 
+$iscc = @(
+    (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
+    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+if (-not $iscc) { throw 'Inno Setup 6 tidak ditemukan: winget install JRSoftware.InnoSetup' }
+
+function Build-Installer($kind) {
+    & $iscc /Qp "/DAppVersion=$version" "/DKind=$kind" "/DSourceDir=$stage" "/DOutputDir=$dist" 'installer\bilibili_downloader.iss'
+    if ($LASTEXITCODE -ne 0) { throw 'ISCC gagal' }
+}
+
+# Dibuat sebelum bin\ disalin: hanya file ini yang diunggah ke GitHub Releases.
+Build-Installer 'update'
+
 if (-not $NoTools) {
     $bin = New-Item -ItemType Directory -Force (Join-Path $stage 'bin')
     foreach ($tool in 'yt-dlp', 'ffmpeg', 'ffprobe') {
@@ -37,14 +52,6 @@ if (-not $NoTools) {
 $zip = Join-Path $dist "BilibiliDownloader-$version-portable.zip"
 Compress-Archive -Path $stage -DestinationPath $zip
 
-$iscc = @(
-    (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
-    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $iscc) { throw 'Inno Setup 6 tidak ditemukan: winget install JRSoftware.InnoSetup' }
-
-& $iscc /Qp "/DAppVersion=$version" "/DSourceDir=$stage" "/DOutputDir=$dist" 'installer\bilibili_downloader.iss'
-if ($LASTEXITCODE -ne 0) { throw 'ISCC gagal' }
+Build-Installer 'setup'
 
 Get-ChildItem $dist | Select-Object Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } }

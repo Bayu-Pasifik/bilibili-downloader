@@ -63,6 +63,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [x] Tempel banyak link
 - [x] Semua part video multi-part di koleksi/channel
 - [x] Jumlah download bersamaan bisa diatur
+- [x] Update aplikasi dari Pengaturan
 - [x] ID aplikasi `com.example` diganti (data lama disalin)
 
 ## Catatan hasil
