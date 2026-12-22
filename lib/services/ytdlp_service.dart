@@ -164,26 +164,28 @@ class YtDlpService implements Analyzer, Downloader {
   YtDlpService({
     required this.ytdlpPath,
     required this.ffmpegPath,
-    this.cookies = const [],
+    this.network = const [],
     this.options = const DownloadOptions(),
   });
 
   final String ytdlpPath;
   final String ffmpegPath;
-  final List<String> cookies;
+
+  /// Argumen akses: cookies dan proxy.
+  final List<String> network;
   final DownloadOptions options;
 
   @override
   Future<VideoInfo> analyze(String url) async {
     var info = VideoInfo.fromJson(
-      await _json(analyzeArgs(url, cookies: cookies)),
+      await _json(analyzeArgs(url, cookies: network)),
       url: url,
     );
     if (info.heights.isNotEmpty) return info;
     if (info.parts.length <= maxDetailedParts) {
       try {
         final detailed = info.withEntries(
-          await _json(detailArgs(url, cookies: cookies)),
+          await _json(detailArgs(url, cookies: network)),
         );
         if (detailed.heights.isNotEmpty) return detailed;
         info = detailed;
@@ -194,7 +196,7 @@ class YtDlpService implements Analyzer, Downloader {
     final first = info.parts.first.url;
     return info.withDetailsFrom(
       VideoInfo.fromJson(
-        await _json(analyzeArgs(first, cookies: cookies)),
+        await _json(analyzeArgs(first, cookies: network)),
         url: first,
       ),
     );
@@ -236,7 +238,7 @@ class YtDlpService implements Analyzer, Downloader {
         downloadArgs(
           task,
           ffmpegDir: p.dirname(ffmpegPath),
-          cookies: cookies,
+          cookies: network,
           options: options,
         ),
         onEvent,

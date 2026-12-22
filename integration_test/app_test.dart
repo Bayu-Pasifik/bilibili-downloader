@@ -344,6 +344,68 @@ void main() {
     expect(await setTaskbarProgress(null), isTrue);
   });
 
+  testWidgets('analisis dan unduhan lewat proxy dari Pengaturan', (
+    tester,
+  ) async {
+    // Proxy CONNECT kecil yang mencatat tujuan yang dilewatkan.
+    final hosts = <String>[];
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    server.listen((client) {
+      Socket? remote;
+      client.listen(
+        (data) async {
+          if (remote case final socket?) return socket.add(data);
+          final line = String.fromCharCodes(data).split('\r\n').first;
+          final target = line.split(' ')[1].split(':');
+          hosts.add(target[0]);
+          final socket = remote = await Socket.connect(
+            target[0],
+            int.parse(target[1]),
+          );
+          socket.listen(
+            client.add,
+            onDone: client.destroy,
+            onError: (_) => client.destroy(),
+          );
+          client.add('HTTP/1.1 200 OK\r\n\r\n'.codeUnits);
+        },
+        onDone: () => remote?.destroy(),
+        onError: (_) => remote?.destroy(),
+      );
+    });
+
+    final settings = SettingsController(Settings(outputDir: dir.path));
+    final history = HistoryController();
+    await tester.pumpWidget(app(settings: settings, history: history));
+    await tester.tap(find.byTooltip('Pengaturan'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Proxy'), 200);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Atur'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextField),
+      'http://127.0.0.1:${server.port}',
+    );
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), video);
+    await tester.tap(find.text('Analisis'));
+    await waitFor(tester, find.byType(DropdownButton<Quality>));
+    expect(hosts, contains('www.bilibili.com'));
+    final analyzed = hosts.length;
+    await tester.tap(find.byType(DropdownButton<Quality>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('360p').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Download'));
+    await waitFor(tester, find.text('Selesai'));
+    expect(hosts.length, greaterThan(analyzed));
+  });
+
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));
     await store.save([

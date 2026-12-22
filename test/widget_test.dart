@@ -41,6 +41,24 @@ Future<void> analyze(WidgetTester tester, String input) async {
 }
 
 void main() {
+  testWidgets('alamat proxy yang salah ditolak', (tester) async {
+    final controller = settings();
+    await tester.pumpWidget(app(FakeAnalyzer(), null, controller));
+    await tester.tap(find.byTooltip('Pengaturan'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Proxy'), 200);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Atur'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'salah');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Contoh:'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'socks5://127.0.0.1:1080');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(controller.settings.proxy, 'socks5://127.0.0.1:1080');
+  });
+
   // Tanpa ini jawaban kanal native tidak pernah tiba di dalam uji.
   setUp(
     () => TestWidgetsFlutterBinding.instance.defaultBinaryMessenger

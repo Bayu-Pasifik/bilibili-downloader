@@ -29,7 +29,10 @@ class Engine implements Analyzer, Downloader {
     return YtDlpService(
       ytdlpPath: ytdlp,
       ffmpegPath: ffmpeg,
-      cookies: cookieArgs(file: file, firefox: s.firefoxCookies),
+      network: [
+        ...cookieArgs(file: file, firefox: s.firefoxCookies),
+        if (s.proxy case final proxy?) ...['--proxy', proxy],
+      ],
       options: DownloadOptions(
         rateLimit: s.rateLimit,
         saveCover: s.saveCover,

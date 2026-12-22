@@ -78,6 +78,17 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _editProxy(BuildContext context) async {
+    final input = await showDialog<String>(
+      context: context,
+      builder: (_) => _ProxyDialog(initial: controller.settings.proxy ?? ''),
+    );
+    if (input == null) return;
+    await controller.update(
+      controller.settings.copyWith(proxy: () => input.isEmpty ? null : input),
+    );
+  }
+
   Future<void> _setLogin(_Login login) async {
     String? path;
     if (login == _Login.file) {
@@ -253,6 +264,14 @@ class SettingsScreen extends StatelessWidget {
                     controller.update(s.copyWith(saveCover: value)),
               ),
               ListTile(
+                title: const Text('Proxy'),
+                subtitle: Text(s.proxy ?? 'Tidak dipakai'),
+                trailing: OutlinedButton(
+                  onPressed: () => _editProxy(context),
+                  child: const Text('Atur'),
+                ),
+              ),
+              ListTile(
                 title: const Text('Login (cookies)'),
                 subtitle: Text(
                   s.cookiesFile ??
@@ -332,6 +351,71 @@ class SettingsScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Mengembalikan alamat proxy; teks kosong berarti tanpa proxy.
+class _ProxyDialog extends StatefulWidget {
+  const _ProxyDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_ProxyDialog> createState() => _ProxyDialogState();
+}
+
+class _ProxyDialogState extends State<_ProxyDialog> {
+  late final _text = TextEditingController(text: widget.initial);
+  String? _error;
+
+  void _save() {
+    final value = _text.text.trim();
+    final uri = Uri.tryParse(value);
+    final valid =
+        uri != null &&
+        const [
+          'http',
+          'https',
+          'socks4',
+          'socks5',
+          'socks5h',
+        ].contains(uri.scheme) &&
+        uri.host.isNotEmpty;
+    if (value.isNotEmpty && !valid) {
+      setState(() => _error = 'Contoh: http://127.0.0.1:8080');
+      return;
+    }
+    Navigator.pop(context, value);
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Proxy'),
+      content: TextField(
+        controller: _text,
+        autofocus: true,
+        decoration: InputDecoration(
+          hintText: 'socks5://127.0.0.1:1080',
+          helperText: 'Kosongkan bila tidak dipakai',
+          errorText: _error,
+        ),
+        onSubmitted: (_) => _save(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(onPressed: _save, child: const Text('Simpan')),
+      ],
     );
   }
 }

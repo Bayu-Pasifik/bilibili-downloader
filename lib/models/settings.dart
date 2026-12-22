@@ -46,6 +46,7 @@ class Settings {
     this.maxHeight,
     this.ytdlpPath,
     this.ffmpegPath,
+    this.proxy,
     this.cookiesFile,
     this.firefoxCookies = false,
   });
@@ -85,6 +86,7 @@ class Settings {
       ytdlpPath: text('ytdlpPath'),
       ffmpegPath: text('ffmpegPath'),
       cookiesFile: text('cookiesFile'),
+      proxy: text('proxy'),
       firefoxCookies: json['firefoxCookies'] == true,
     );
   }
@@ -131,6 +133,9 @@ class Settings {
   final String? cookiesFile;
   final bool firefoxCookies;
 
+  /// Alamat proxy untuk yt-dlp, mis. `socks5://127.0.0.1:1080`.
+  final String? proxy;
+
   /// Field nullable dibungkus fungsi agar bisa dikosongkan.
   Settings copyWith({
     String? outputDir,
@@ -148,6 +153,7 @@ class Settings {
     String? Function()? ytdlpPath,
     String? Function()? ffmpegPath,
     String? Function()? cookiesFile,
+    String? Function()? proxy,
     bool? firefoxCookies,
   }) => Settings(
     outputDir: outputDir ?? this.outputDir,
@@ -166,6 +172,7 @@ class Settings {
     ffmpegPath: ffmpegPath != null ? ffmpegPath() : this.ffmpegPath,
     cookiesFile: cookiesFile != null ? cookiesFile() : this.cookiesFile,
     firefoxCookies: firefoxCookies ?? this.firefoxCookies,
+    proxy: proxy != null ? proxy() : this.proxy,
   );
 
   Map<String, dynamic> toJson() => {
@@ -184,6 +191,7 @@ class Settings {
     'ytdlpPath': ytdlpPath,
     'ffmpegPath': ffmpegPath,
     'cookiesFile': cookiesFile,
+    'proxy': proxy,
     'firefoxCookies': firefoxCookies,
   };
 }
