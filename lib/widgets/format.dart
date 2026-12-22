@@ -10,3 +10,7 @@ String formatDuration(Duration duration) {
 String formatSpeed(double bytesPerSecond) => bytesPerSecond >= 1024 * 1024
     ? '${(bytesPerSecond / (1024 * 1024)).toStringAsFixed(1)} MB/s'
     : '${(bytesPerSecond / 1024).toStringAsFixed(0)} KB/s';
+
+String formatSize(int bytes) => bytes >= 1 << 30
+    ? '${(bytes / (1 << 30)).toStringAsFixed(1)} GB'
+    : '${(bytes / (1 << 20)).toStringAsFixed(1)} MB';

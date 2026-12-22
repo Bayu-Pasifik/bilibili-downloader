@@ -307,6 +307,25 @@ void main() {
     }
   });
 
+  testWidgets('perkiraan ukuran mendekati file hasil', (tester) async {
+    final history = HistoryController();
+    await tester.pumpWidget(app(history: history));
+    await tester.enterText(find.byType(TextField), video);
+    await tester.tap(find.text('Analisis'));
+    await waitFor(tester, find.textContaining('±'));
+    await tester.tap(find.byType(DropdownButton<Quality>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('360p').last);
+    await tester.pumpAndSettle();
+    final shown = tester.widget<Text>(find.textContaining('±')).data!;
+    final estimate = double.parse(RegExp(r'[\d.]+').firstMatch(shown)![0]!);
+    await tester.tap(find.text('Download'));
+    await waitFor(tester, find.text('Selesai'));
+    final actual =
+        File(history.entries.single.filePath).lengthSync() / (1 << 20);
+    expect(actual, closeTo(estimate, estimate * 0.15), reason: shown);
+  });
+
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));
     await store.save([

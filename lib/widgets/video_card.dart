@@ -19,6 +19,7 @@ class VideoCard extends StatefulWidget {
     required this.onDownload,
     this.defaultHeight,
     this.downloaded = 0,
+    this.codec = 'h264',
   });
 
   final VideoInfo info;
@@ -27,6 +28,9 @@ class VideoCard extends StatefulWidget {
 
   /// Berapa video di sini yang sudah ada di riwayat.
   final int downloaded;
+
+  /// Codec pilihan, untuk memperkirakan ukuran.
+  final String codec;
 
   @override
   State<VideoCard> createState() => _VideoCardState();
@@ -63,6 +67,19 @@ class _VideoCardState extends State<VideoCard> {
       ?info.uploader,
       if (info.duration case final duration?) formatDuration(duration),
     ].join(' - ');
+
+    // Entri koleksi adalah video lain dengan bitrate sendiri.
+    final size = info.separate
+        ? null
+        : info.estimateBytes(
+            [
+              for (final part in info.parts)
+                if (_selected.contains(part.index)) part,
+            ],
+            audioOnly: _quality.audioOnly,
+            maxHeight: _quality.maxHeight,
+            codec: widget.codec,
+          );
 
     return Card(
       child: Padding(
@@ -135,6 +152,11 @@ class _VideoCardState extends State<VideoCard> {
                         ],
                         onChanged: (value) => setState(() => _quality = value!),
                       ),
+                      if (size != null)
+                        Text(
+                          '± ${formatSize(size)}',
+                          style: textTheme.bodySmall,
+                        ),
                       FilterChip(
                         label: const Text('Subtitle'),
                         tooltip: 'File .srt; Bilibili mewajibkan login',

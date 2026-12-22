@@ -12,6 +12,9 @@ class VideoPart {
   final Duration? duration;
 }
 
+/// Bitrate (kbps) satu format video.
+typedef VideoStream = ({int height, String codec, double kbps});
+
 /// Hasil `yt-dlp -J --flat-playlist`.
 class VideoInfo {
   const VideoInfo({
@@ -19,6 +22,8 @@ class VideoInfo {
     required this.title,
     required this.parts,
     this.heights = const [],
+    this.streams = const [],
+    this.audioKbps = 0,
     this.uploader,
     this.thumbnailUrl,
     this.duration,
@@ -42,6 +47,7 @@ class VideoInfo {
       title: '${infos.length} link',
       batch: true,
       thumbnailUrl: infos.first.thumbnailUrl,
+      // Bitrate tiap video berbeda, jadi ukuran tidak diperkirakan.
       // Batas resolusi berlaku sebagai "paling tinggi", jadi digabung.
       heights: {for (final info in infos) ...info.heights}.toList()
         ..sort((a, b) => b.compareTo(a)),
@@ -94,11 +100,30 @@ class VideoInfo {
           ?_resolution(format),
     }.toList()..sort((a, b) => b.compareTo(a));
 
+    final streams = <VideoStream>[];
+    var audioKbps = 0.0;
+    for (final format in json['formats'] as List<dynamic>? ?? const []) {
+      final map = format as Map<String, dynamic>;
+      final kbps = (map['tbr'] as num?)?.toDouble();
+      if (kbps == null) continue;
+      if (map['vcodec'] == 'none') {
+        if (kbps > audioKbps) audioKbps = kbps;
+      } else if (_resolution(map) case final height?) {
+        streams.add((
+          height: height,
+          codec: _codecName(map['vcodec']),
+          kbps: kbps,
+        ));
+      }
+    }
+
     return VideoInfo(
       id: id,
       title: title,
       parts: parts,
       heights: heights,
+      streams: streams,
+      audioKbps: audioKbps,
       uploader: json['uploader'] as String?,
       // CDN Bilibili mengirim http, tetapi melayani https juga.
       thumbnailUrl: (json['thumbnail'] as String?)?.replaceFirst(
@@ -121,12 +146,55 @@ class VideoInfo {
   /// 1080x1920 tetap disebut 1080p), dari yang tertinggi.
   final List<int> heights;
 
+  final List<VideoStream> streams;
+  final double audioKbps;
+
+  /// Nama codec seperti di `-S vcodec:`.
+  static String _codecName(Object? vcodec) => switch ('$vcodec') {
+    final v when v.startsWith('avc') => 'h264',
+    final v when v.startsWith('hev') || v.startsWith('hvc') => 'h265',
+    final v when v.startsWith('av01') => 'av01',
+    final v => v,
+  };
+
+  /// Perkiraan ukuran dalam byte untuk [parts]; null bila tidak bisa dihitung.
+  int? estimateBytes(
+    List<VideoPart> parts, {
+    required bool audioOnly,
+    int? maxHeight,
+    String codec = 'h264',
+  }) {
+    var seconds = 0.0;
+    for (final part in parts) {
+      final length =
+          part.duration ?? (this.parts.length == 1 ? duration : null);
+      if (length == null) return null;
+      seconds += length.inMilliseconds / 1000;
+    }
+    var kbps = audioKbps;
+    if (!audioOnly) {
+      final fitting = [
+        for (final s in streams)
+          if (maxHeight == null || s.height <= maxHeight) s,
+      ];
+      if (fitting.isEmpty) return null;
+      final top = fitting.map((s) => s.height).reduce((a, b) => a > b ? a : b);
+      final best = fitting.where((s) => s.height == top);
+      final preferred = best.where((s) => s.codec == codec);
+      kbps += (preferred.isEmpty ? best : preferred).first.kbps;
+    }
+    if (kbps == 0 || seconds == 0) return null;
+    return (kbps * 125 * seconds).round();
+  }
+
   /// Playlist tidak membawa format dan thumbnail; diambil dari part pertama.
   VideoInfo withDetailsFrom(VideoInfo firstPart) => VideoInfo(
     id: id,
     title: title,
     parts: parts,
     heights: firstPart.heights,
+    streams: firstPart.streams,
+    audioKbps: firstPart.audioKbps,
     uploader: uploader ?? firstPart.uploader,
     thumbnailUrl: thumbnailUrl ?? firstPart.thumbnailUrl,
     duration: duration,
@@ -162,6 +230,8 @@ class VideoInfo {
       id: id,
       title: title,
       heights: first.heights,
+      streams: first.streams,
+      audioKbps: first.audioKbps,
       uploader: uploader ?? first.uploader,
       thumbnailUrl: thumbnailUrl ?? first.thumbnailUrl,
       duration: duration,

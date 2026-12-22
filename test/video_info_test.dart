@@ -11,6 +11,23 @@ VideoInfo load(String name) => VideoInfo.fromJson(
 );
 
 void main() {
+  test('ukuran diperkirakan dari bitrate dan durasi', () {
+    final info = VideoInfo.fromJson({
+      'id': 'x',
+      'duration': 100,
+      'formats': [
+        {'vcodec': 'none', 'tbr': 100},
+        {'vcodec': 'avc1.64', 'height': 360, 'width': 640, 'tbr': 900},
+        {'vcodec': 'hvc1.1', 'height': 360, 'width': 640, 'tbr': 400},
+      ],
+    }, url: 'u');
+    int? size({bool audio = false, String codec = 'h264'}) =>
+        info.estimateBytes(info.parts, audioOnly: audio, codec: codec);
+    expect(size(), 12500000);
+    expect(size(codec: 'h265'), 6250000);
+    expect(size(audio: true), 1250000);
+  });
+
   test('koleksi dibedakan dari multi-part', () {
     VideoInfo parse(List<String> urls) => VideoInfo.fromJson({
       'id': 'x',

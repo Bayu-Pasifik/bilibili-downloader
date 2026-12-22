@@ -392,6 +392,7 @@ class _HomeScreenState extends State<HomeScreen> {
           key: ValueKey(info),
           info: info,
           downloaded: _downloadedCount(info),
+          codec: widget.settings.settings.codec.sort,
           onDownload: _download,
           defaultHeight: widget.settings.settings.maxHeight,
         ),
