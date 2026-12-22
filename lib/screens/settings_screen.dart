@@ -257,6 +257,13 @@ class SettingsScreen extends StatelessWidget {
                     controller.update(s.copyWith(watchClipboard: value)),
               ),
               SwitchListTile(
+                title: const Text('Tanam info ke file'),
+                subtitle: const Text('Judul, cover, chapter, dan subtitle'),
+                value: s.embed,
+                onChanged: (value) =>
+                    controller.update(s.copyWith(embed: value)),
+              ),
+              SwitchListTile(
                 title: const Text('Simpan cover'),
                 subtitle: const Text('Gambar sampul di sebelah hasil download'),
                 value: s.saveCover,

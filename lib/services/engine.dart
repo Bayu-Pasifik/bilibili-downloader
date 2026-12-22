@@ -36,6 +36,7 @@ class Engine implements Analyzer, Downloader {
       options: DownloadOptions(
         rateLimit: s.rateLimit,
         saveCover: s.saveCover,
+        embed: s.embed,
         mkv: s.mkv,
         m4a: s.m4a,
         codec: s.codec.sort,

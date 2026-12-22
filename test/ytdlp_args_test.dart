@@ -11,6 +11,30 @@ DownloadTask task(Quality quality) => DownloadTask(
 );
 
 void main() {
+  test('tanam info hanya bila diaktifkan', () {
+    List<String> args(bool embed, Extras extras) => downloadArgs(
+      DownloadTask(
+        id: 1,
+        url: 'u',
+        title: 't',
+        quality: const Quality.video(),
+        outputDir: 'o',
+        extras: extras,
+      ),
+      ffmpegDir: 'f',
+      options: DownloadOptions(embed: embed),
+    );
+    expect(args(false, noExtras), isNot(contains('--embed-metadata')));
+    expect(
+      args(true, (subtitles: true, danmaku: false)),
+      containsAll(['--embed-metadata', '--embed-thumbnail', '--embed-subs']),
+    );
+    expect(
+      args(true, (subtitles: true, danmaku: true)),
+      isNot(contains('--embed-subs')),
+    );
+  });
+
   test('video dibatasi resolusi dan URL setelah --', () {
     final args = downloadArgs(task(const Quality.video(720)), ffmpegDir: 'f');
     expect(args, containsAllInOrder(['-f', 'bv*+ba/b', '-S']));

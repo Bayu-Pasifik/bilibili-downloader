@@ -36,6 +36,7 @@ class Settings {
     this.codec = VideoCodec.h264,
     this.rateLimit,
     this.saveCover = false,
+    this.embed = false,
     this.mkv = false,
     this.m4a = false,
     this.namePattern = NamePattern.title,
@@ -66,6 +67,7 @@ class Settings {
     final rate = json['rateLimit'];
     return Settings(
       saveCover: json['saveCover'] == true,
+      embed: json['embed'] == true,
       mkv: json['mkv'] == true,
       m4a: json['m4a'] == true,
       collectionFolder: json['collectionFolder'] == true,
@@ -101,6 +103,9 @@ class Settings {
 
   /// Simpan gambar sampul di sebelah hasil download.
   final bool saveCover;
+
+  /// Tanam judul, cover, chapter, dan subtitle ke dalam file.
+  final bool embed;
 
   /// Wadah video MKV, bukan MP4.
   final bool mkv;
@@ -142,6 +147,7 @@ class Settings {
     int? maxActive,
     int? Function()? rateLimit,
     bool? saveCover,
+    bool? embed,
     bool? mkv,
     bool? m4a,
     NamePattern? namePattern,
@@ -159,6 +165,7 @@ class Settings {
     outputDir: outputDir ?? this.outputDir,
     maxActive: maxActive ?? this.maxActive,
     saveCover: saveCover ?? this.saveCover,
+    embed: embed ?? this.embed,
     mkv: mkv ?? this.mkv,
     m4a: m4a ?? this.m4a,
     namePattern: namePattern ?? this.namePattern,
@@ -180,6 +187,7 @@ class Settings {
     'maxActive': maxActive,
     'rateLimit': rateLimit,
     'saveCover': saveCover,
+    'embed': embed,
     'mkv': mkv,
     'm4a': m4a,
     'namePattern': namePattern.name,

@@ -75,6 +75,7 @@ class DownloadOptions {
   const DownloadOptions({
     this.rateLimit,
     this.saveCover = false,
+    this.embed = false,
     this.mkv = false,
     this.m4a = false,
     this.codec = 'h264',
@@ -92,6 +93,9 @@ class DownloadOptions {
 
   final bool saveCover;
 
+  /// Tanam info, cover, chapter, dan subtitle ke dalam file.
+  final bool embed;
+
   /// KB/s; null berarti tanpa batas.
   final int? rateLimit;
 }
@@ -108,6 +112,13 @@ List<String> downloadArgs(
     ...cookies,
     '--newline',
     if (options.saveCover) '--write-thumbnail',
+    if (options.embed) ...[
+      '--embed-metadata',
+      '--embed-chapters',
+      '--embed-thumbnail',
+      // Danmaku berbentuk XML dan tidak bisa ditanam; filenya dibiarkan.
+      if (task.extras == (subtitles: true, danmaku: false)) '--embed-subs',
+    ],
     if (options.rateLimit case final rate?) ...['--limit-rate', '${rate}K'],
     task.allParts ? '--yes-playlist' : '--no-playlist',
     if (quality.audioOnly) ...[

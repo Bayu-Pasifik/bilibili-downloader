@@ -1,6 +1,7 @@
 // Menjalankan aplikasi asli di Windows terhadap Bilibili. Butuh internet,
 // yt-dlp, dan ffmpeg. Data aplikasi ditulis ke folder sementara.
 //   flutter test integration_test -d windows
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:bilibili_downloader/controllers/history_controller.dart';
@@ -404,6 +405,47 @@ void main() {
     await tester.tap(find.text('Download'));
     await waitFor(tester, find.text('Selesai'));
     expect(hosts.length, greaterThan(analyzed));
+  });
+
+  testWidgets('judul dan cover ditanam ke semua format', (tester) async {
+    for (final (name, ext, mkv, m4a, quality) in [
+      ('mp4', 'mp4', false, false, const Quality.video(360)),
+      ('mkv', 'mkv', true, false, const Quality.video(360)),
+      ('mp3', 'mp3', false, false, const Quality.audio()),
+      ('m4a', 'm4a', false, true, const Quality.audio()),
+    ]) {
+      final out = Directory('${dir.path}/$name')..createSync();
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: ValueKey(name),
+          child: app(
+            settings: SettingsController(
+              Settings(outputDir: out.path, embed: true, mkv: mkv, m4a: m4a),
+            ),
+            restored: [
+              DownloadTask(
+                id: 1,
+                url: video,
+                title: name,
+                quality: quality,
+                outputDir: out.path,
+                extras: (subtitles: false, danmaku: true),
+              ),
+            ],
+          ),
+        ),
+      );
+      await waitFor(tester, find.text('Selesai'));
+      final file = out.listSync().singleWhere((f) => f.path.endsWith('.$ext'));
+      final probe = await Process.run('ffprobe', [
+        '-v', 'error', '-show_entries', //
+        'format_tags=title:stream=codec_name:stream_tags=mimetype',
+        '-of', 'json', file.path,
+      ], stdoutEncoding: utf8);
+      final text = '${probe.stdout}';
+      expect(text.toLowerCase(), contains('"title"'), reason: '$name $text');
+      expect(text, matches(RegExp('mjpeg|png|image/')), reason: '$name $text');
+    }
   });
 
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
