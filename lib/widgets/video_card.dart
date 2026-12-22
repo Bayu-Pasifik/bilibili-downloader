@@ -1,0 +1,125 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/download_task.dart';
+import '../models/video_info.dart';
+import 'format.dart';
+
+typedef DownloadRequest =
+    void Function(VideoInfo info, List<VideoPart> parts, Quality quality);
+
+class VideoCard extends StatefulWidget {
+  const VideoCard({
+    super.key,
+    required this.info,
+    required this.onDownload,
+    this.defaultHeight,
+  });
+
+  final VideoInfo info;
+  final DownloadRequest onDownload;
+  final int? defaultHeight;
+
+  @override
+  State<VideoCard> createState() => _VideoCardState();
+}
+
+class _VideoCardState extends State<VideoCard> {
+  late final List<Quality> _options = [
+    if (widget.info.heights.isEmpty)
+      const Quality.video()
+    else
+      for (final height in widget.info.heights) Quality.video(height),
+    const Quality.audio(),
+  ];
+  late Quality _quality = _initialQuality();
+
+  Quality _initialQuality() {
+    final limit = widget.defaultHeight;
+    return _options.firstWhere(
+      (q) =>
+          limit == null || q.maxHeight == null || q.maxHeight! <= limit,
+      orElse: () => _options.first,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final info = widget.info;
+    final textTheme = Theme.of(context).textTheme;
+    final thumbnail = info.thumbnailUrl;
+    final subtitle = [
+      ?info.uploader,
+      if (info.duration case final duration?) formatDuration(duration),
+    ].join(' - ');
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                width: 192,
+                height: 108,
+                child: thumbnail == null
+                    ? const Icon(Icons.movie, size: 48)
+                    : Image.network(
+                        thumbnail,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            const Icon(Icons.broken_image, size: 48),
+                      ),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Text(
+                    info.title,
+                    style: textTheme.titleMedium,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(subtitle, style: textTheme.bodyMedium),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      DropdownButton<Quality>(
+                        value: _quality,
+                        items: [
+                          for (final option in _options)
+                            DropdownMenuItem(
+                              value: option,
+                              child: Text(option.label),
+                            ),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _quality = value!),
+                      ),
+                      FilledButton.icon(
+                        onPressed: () => widget.onDownload(
+                          info,
+                          info.parts,
+                          _quality,
+                        ),
+                        icon: const Icon(Icons.download),
+                        label: const Text('Download'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

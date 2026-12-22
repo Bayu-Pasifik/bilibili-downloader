@@ -71,12 +71,17 @@ List<String> downloadArgs(DownloadTask task, {required String ffmpegDir}) {
   ];
 }
 
-class YtDlpService implements Downloader {
+abstract class Analyzer {
+  Future<VideoInfo> analyze(String url);
+}
+
+class YtDlpService implements Analyzer, Downloader {
   YtDlpService({required this.ytdlpPath, required this.ffmpegPath});
 
   final String ytdlpPath;
   final String ffmpegPath;
 
+  @override
   Future<VideoInfo> analyze(String url) async {
     final info = await _analyzeOne(url);
     if (info.heights.isNotEmpty) return info;

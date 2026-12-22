@@ -2,13 +2,25 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/theme.dart';
 import 'screens/home_screen.dart';
+import 'services/binary_locator.dart';
+import 'services/ytdlp_service.dart';
 
 void main() {
-  runApp(const BiliApp());
+  final locator = BinaryLocator();
+  runApp(
+    BiliApp(
+      analyzer: YtDlpService(
+        ytdlpPath: locator.find('yt-dlp') ?? 'yt-dlp',
+        ffmpegPath: locator.find('ffmpeg') ?? 'ffmpeg',
+      ),
+    ),
+  );
 }
 
 class BiliApp extends StatelessWidget {
-  const BiliApp({super.key});
+  const BiliApp({super.key, required this.analyzer});
+
+  final Analyzer analyzer;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +29,7 @@ class BiliApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
-      home: const HomeScreen(),
+      home: HomeScreen(analyzer: analyzer),
     );
   }
 }
