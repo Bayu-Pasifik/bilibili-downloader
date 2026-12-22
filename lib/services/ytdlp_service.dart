@@ -77,7 +77,11 @@ class DownloadOptions {
     this.saveCover = false,
     this.mkv = false,
     this.m4a = false,
+    this.nameTemplate = '%(title).150B [%(id)s]',
   });
+
+  /// Nama file tanpa ekstensi, dalam sintaks yt-dlp.
+  final String nameTemplate;
 
   final bool mkv;
   final bool m4a;
@@ -133,7 +137,7 @@ List<String> downloadArgs(
     '-P',
     task.outputDir,
     '-o',
-    '%(title).150B [%(id)s].%(ext)s',
+    '${options.nameTemplate}.%(ext)s',
     '--windows-filenames',
     '--progress',
     '--progress-template',

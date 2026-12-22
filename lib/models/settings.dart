@@ -1,6 +1,21 @@
 /// Lebih dari ini Bilibili cenderung menolak permintaan.
 const maxParallelDownloads = 5;
 
+/// Pola nama file. Semuanya memuat ID agar judul kembar tidak saling menimpa.
+enum NamePattern {
+  title('Judul [ID]', '%(title).150B [%(id)s]'),
+  uploader(
+    'Pengunggah - Judul [ID]',
+    '%(uploader).50B - %(title).100B [%(id)s]',
+  ),
+  date('Tanggal Judul [ID]', '%(upload_date>%Y-%m-%d)s %(title).130B [%(id)s]');
+
+  const NamePattern(this.label, this.template);
+
+  final String label;
+  final String template;
+}
+
 class Settings {
   const Settings({
     this.maxActive = 2,
@@ -8,6 +23,7 @@ class Settings {
     this.saveCover = false,
     this.mkv = false,
     this.m4a = false,
+    this.namePattern = NamePattern.title,
     required this.outputDir,
     this.maxHeight,
     this.ytdlpPath,
@@ -33,6 +49,10 @@ class Settings {
       saveCover: json['saveCover'] == true,
       mkv: json['mkv'] == true,
       m4a: json['m4a'] == true,
+      namePattern: NamePattern.values.firstWhere(
+        (p) => p.name == json['namePattern'],
+        orElse: () => NamePattern.title,
+      ),
       rateLimit: rate is int && rate > 0 ? rate : null,
       maxActive: active is int ? active.clamp(1, maxParallelDownloads) : 2,
       outputDir: text('outputDir') ?? defaultOutputDir,
@@ -61,6 +81,8 @@ class Settings {
   /// Audio asli Bilibili (M4A) tanpa konversi, bukan MP3.
   final bool m4a;
 
+  final NamePattern namePattern;
+
   /// Resolusi bawaan; null berarti tertinggi.
   final int? maxHeight;
 
@@ -81,6 +103,7 @@ class Settings {
     bool? saveCover,
     bool? mkv,
     bool? m4a,
+    NamePattern? namePattern,
     int? Function()? maxHeight,
     String? Function()? ytdlpPath,
     String? Function()? ffmpegPath,
@@ -92,6 +115,7 @@ class Settings {
     saveCover: saveCover ?? this.saveCover,
     mkv: mkv ?? this.mkv,
     m4a: m4a ?? this.m4a,
+    namePattern: namePattern ?? this.namePattern,
     rateLimit: rateLimit != null ? rateLimit() : this.rateLimit,
     maxHeight: maxHeight != null ? maxHeight() : this.maxHeight,
     ytdlpPath: ytdlpPath != null ? ytdlpPath() : this.ytdlpPath,
@@ -107,6 +131,7 @@ class Settings {
     'saveCover': saveCover,
     'mkv': mkv,
     'm4a': m4a,
+    'namePattern': namePattern.name,
     'maxHeight': maxHeight,
     'ytdlpPath': ytdlpPath,
     'ffmpegPath': ffmpegPath,

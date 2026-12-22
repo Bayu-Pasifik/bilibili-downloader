@@ -77,4 +77,13 @@ void main() {
     final loaded = Settings.fromJson(other.toJson(), defaultOutputDir: 'o');
     expect((loaded.mkv, loaded.m4a), (true, true));
   });
+
+  test('pola nama file tersimpan', () {
+    final other = const Settings(outputDir: 'o')
+        .copyWith(namePattern: NamePattern.date);
+    expect(
+      Settings.fromJson(other.toJson(), defaultOutputDir: 'o').namePattern,
+      NamePattern.date,
+    );
+  });
 }

@@ -162,6 +162,22 @@ class SettingsScreen extends StatelessWidget {
                       controller.update(s.copyWith(m4a: value)),
                 ),
               ),
+              ListTile(
+                title: const Text('Nama file'),
+                trailing: DropdownButton<NamePattern>(
+                  key: const ValueKey('namePattern'),
+                  value: s.namePattern,
+                  items: [
+                    for (final pattern in NamePattern.values)
+                      DropdownMenuItem(
+                        value: pattern,
+                        child: Text(pattern.label),
+                      ),
+                  ],
+                  onChanged: (value) =>
+                      controller.update(s.copyWith(namePattern: value)),
+                ),
+              ),
               SwitchListTile(
                 title: const Text('Simpan cover'),
                 subtitle: const Text('Gambar sampul di sebelah hasil download'),

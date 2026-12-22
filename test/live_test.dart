@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:bilibili_downloader/models/download_task.dart';
+import 'package:bilibili_downloader/models/settings.dart';
 import 'package:bilibili_downloader/services/binary_locator.dart';
 import 'package:bilibili_downloader/services/progress_parser.dart';
 import 'package:bilibili_downloader/services/ytdlp_service.dart';
@@ -216,6 +217,42 @@ void main() {
             .result;
         expect(path, endsWith(extension));
         expect(File(path).lengthSync(), greaterThan(100000));
+      }
+    },
+    skip: !_live,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
+    'pola nama file',
+    () async {
+      for (final pattern in [NamePattern.uploader, NamePattern.date]) {
+        final dir = Directory('${out.path}/${pattern.name}')..createSync();
+        final path =
+            await YtDlpService(
+                  ytdlpPath: service.ytdlpPath,
+                  ffmpegPath: service.ffmpegPath,
+                  options: DownloadOptions(nameTemplate: pattern.template),
+                )
+                .start(
+                  DownloadTask(
+                    id: 1,
+                    url: single,
+                    title: 'live',
+                    quality: const Quality.audio(),
+                    outputDir: dir.path,
+                  ),
+                  (_) {},
+                )
+                .result;
+        final name = path.split(Platform.pathSeparator).last;
+        expect(name, contains('[BV1TtUdzGEH1]'));
+        expect(name, isNot(startsWith('NA')));
+        if (pattern == NamePattern.date) {
+          expect(name, matches(RegExp(r'^\d{4}-\d{2}-\d{2} ')));
+        } else {
+          expect(name, contains(' - '));
+        }
       }
     },
     skip: !_live,
