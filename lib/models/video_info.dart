@@ -97,7 +97,6 @@ class VideoInfo {
     duration: duration,
   );
 
-  static Duration? _duration(Object? seconds) => seconds is num
-      ? Duration(milliseconds: (seconds * 1000).round())
-      : null;
+  static Duration? _duration(Object? seconds) =>
+      seconds is num ? Duration(milliseconds: (seconds * 1000).round()) : null;
 }

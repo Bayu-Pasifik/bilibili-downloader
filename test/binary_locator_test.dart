@@ -9,10 +9,8 @@ void main() {
   );
 
   test('folder bin aplikasi didahulukan dari PATH', () {
-    final found = locator({
-      r'C:\app\bin\yt-dlp.exe',
-      r'C:\a\yt-dlp.exe',
-    }).find('yt-dlp');
+    final found = locator({r'C:\app\bin\yt-dlp.exe', r'C:\a\yt-dlp.exe'})
+        .find('yt-dlp');
     expect(found, r'C:\app\bin\yt-dlp.exe');
   });
 

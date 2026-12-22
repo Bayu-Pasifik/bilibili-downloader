@@ -45,28 +45,44 @@ void main() {
     expect(info.heights, isNotEmpty);
   }, skip: !_live);
 
-  test('download video dan audio', () async {
-    for (final quality in [const Quality.video(360), const Quality.audio()]) {
-      final events = <OutputEvent>[];
-      final path = await service
-          .start(task(single, quality), events.add)
-          .result;
-      expect(File(path).lengthSync(), greaterThan(100000), reason: path);
-      expect(events.whereType<ProgressEvent>(), isNotEmpty);
-    }
-  }, skip: !_live, timeout: const Timeout(Duration(minutes: 3)));
+  test(
+    'download video dan audio',
+    () async {
+      for (final quality in [const Quality.video(360), const Quality.audio()]) {
+        final events = <OutputEvent>[];
+        final path = await service
+            .start(task(single, quality), events.add)
+            .result;
+        expect(File(path).lengthSync(), greaterThan(100000), reason: path);
+        expect(events.whereType<ProgressEvent>(), isNotEmpty);
+      }
+    },
+    skip: !_live,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 
-  test('batal tidak menyisakan proses', () async {
-    final handle = service.start(
-      task('https://www.bilibili.com/video/BV1EQSFzGEZS', const Quality.video()),
-      (_) {},
-    );
-    final failure = expectLater(handle.result, throwsA(isA<YtDlpException>()));
-    await Future<void>.delayed(const Duration(seconds: 8));
-    await handle.cancel();
-    await failure;
-    final list = await Process.run('tasklist', []);
-    expect(list.stdout, isNot(contains('yt-dlp.exe')));
-    expect(list.stdout, isNot(contains('ffmpeg.exe')));
-  }, skip: !_live, timeout: const Timeout(Duration(minutes: 2)));
+  test(
+    'batal tidak menyisakan proses',
+    () async {
+      final handle = service.start(
+        task(
+          'https://www.bilibili.com/video/BV1EQSFzGEZS',
+          const Quality.video(),
+        ),
+        (_) {},
+      );
+      final failure = expectLater(
+        handle.result,
+        throwsA(isA<YtDlpException>()),
+      );
+      await Future<void>.delayed(const Duration(seconds: 8));
+      await handle.cancel();
+      await failure;
+      final list = await Process.run('tasklist', []);
+      expect(list.stdout, isNot(contains('yt-dlp.exe')));
+      expect(list.stdout, isNot(contains('ffmpeg.exe')));
+    },
+    skip: !_live,
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 }

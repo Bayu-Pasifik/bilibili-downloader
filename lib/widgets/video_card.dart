@@ -3,9 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../models/download_task.dart';
 import '../models/video_info.dart';
 import 'format.dart';
+import 'part_list.dart';
 
-typedef DownloadRequest =
-    void Function(VideoInfo info, List<VideoPart> parts, Quality quality);
+typedef DownloadRequest = void Function(
+  VideoInfo info,
+  List<VideoPart> parts,
+  Quality quality,
+);
 
 class VideoCard extends StatefulWidget {
   const VideoCard({
@@ -32,12 +36,12 @@ class _VideoCardState extends State<VideoCard> {
     const Quality.audio(),
   ];
   late Quality _quality = _initialQuality();
+  late Set<int> _selected = {for (final part in widget.info.parts) part.index};
 
   Quality _initialQuality() {
     final limit = widget.defaultHeight;
     return _options.firstWhere(
-      (q) =>
-          limit == null || q.maxHeight == null || q.maxHeight! <= limit,
+      (q) => limit == null || q.maxHeight == null || q.maxHeight! <= limit,
       orElse: () => _options.first,
     );
   }
@@ -86,6 +90,12 @@ class _VideoCardState extends State<VideoCard> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(subtitle, style: textTheme.bodyMedium),
+                  if (info.parts.length > 1)
+                    PartList(
+                      parts: info.parts,
+                      selected: _selected,
+                      onChanged: (value) => setState(() => _selected = value),
+                    ),
                   Wrap(
                     spacing: 12,
                     runSpacing: 8,
@@ -100,15 +110,15 @@ class _VideoCardState extends State<VideoCard> {
                               child: Text(option.label),
                             ),
                         ],
-                        onChanged: (value) =>
-                            setState(() => _quality = value!),
+                        onChanged: (value) => setState(() => _quality = value!),
                       ),
                       FilledButton.icon(
-                        onPressed: () => widget.onDownload(
-                          info,
-                          info.parts,
-                          _quality,
-                        ),
+                        onPressed: _selected.isEmpty
+                            ? null
+                            : () => widget.onDownload(info, [
+                                for (final part in info.parts)
+                                  if (_selected.contains(part.index)) part,
+                              ], _quality),
                         icon: const Icon(Icons.download),
                         label: const Text('Download'),
                       ),

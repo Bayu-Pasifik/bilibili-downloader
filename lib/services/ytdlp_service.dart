@@ -53,21 +53,29 @@ List<String> downloadArgs(DownloadTask task, {required String ffmpegDir}) {
     if (quality.audioOnly) ...[
       '-f', 'ba', '-x', '--audio-format', 'mp3', //
     ] else ...[
-      '-f', 'bv*$filter+ba/b$filter',
-      '-S', 'vcodec:h264',
-      '--merge-output-format', 'mp4',
+      '-f',
+      'bv*$filter+ba/b$filter',
+      '-S',
+      'vcodec:h264',
+      '--merge-output-format',
+      'mp4',
     ],
-    '--ffmpeg-location', ffmpegDir,
-    '-P', task.outputDir,
-    '-o', '%(title).150B [%(id)s].%(ext)s',
+    '--ffmpeg-location',
+    ffmpegDir,
+    '-P',
+    task.outputDir,
+    '-o',
+    '%(title).150B [%(id)s].%(ext)s',
     '--windows-filenames',
     '--progress',
     '--progress-template',
     'download:PROG|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|'
         '%(progress.total_bytes_estimate)s|%(progress.speed)s|'
         '%(progress.eta)s',
-    '--print', 'after_move:FILE|%(filepath)s',
-    '--', task.url,
+    '--print',
+    'after_move:FILE|%(filepath)s',
+    '--',
+    task.url,
   ];
 }
 

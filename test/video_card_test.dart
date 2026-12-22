@@ -1,0 +1,42 @@
+import 'package:bilibili_downloader/models/video_info.dart';
+import 'package:bilibili_downloader/widgets/video_card.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const info = VideoInfo(
+  id: 'BV1',
+  title: 'Multi',
+  heights: [720],
+  parts: [
+    VideoPart(index: 1, title: 'P1', url: 'https://x/1'),
+    VideoPart(index: 2, title: 'P2', url: 'https://x/2'),
+  ],
+);
+
+void main() {
+  testWidgets('hanya part yang dicentang yang diunduh', (tester) async {
+    List<VideoPart>? requested;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: VideoCard(
+            info: info,
+            onDownload: (_, parts, _) => requested = parts,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('P1'));
+    await tester.pump();
+    await tester.tap(find.text('Download'));
+    expect(requested!.map((p) => p.index), [2]);
+
+    // Tanpa part terpilih tombol nonaktif.
+    await tester.tap(find.text('P2'));
+    await tester.pump();
+    requested = null;
+    await tester.tap(find.text('Download'));
+    expect(requested, isNull);
+  });
+}

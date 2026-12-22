@@ -53,11 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (_analyze.info case final info?) {
       return [
-        VideoCard(
-          key: ValueKey(info),
-          info: info,
-          onDownload: (_, _, _) {},
-        ),
+        VideoCard(key: ValueKey(info), info: info, onDownload: (_, _, _) {}),
       ];
     }
     return const [Center(child: Text('Tempel link Bilibili untuk mulai.'))];
