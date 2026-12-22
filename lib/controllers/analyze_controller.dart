@@ -13,9 +13,13 @@ class AnalyzeController extends ChangeNotifier {
   VideoInfo? info;
   String? error;
   String errorDetail = '';
+  String _input = '';
+
+  Future<void> retry() => analyze(_input);
 
   Future<void> analyze(String input) async {
     if (loading) return;
+    _input = input;
     final url = normalizeBilibiliUrl(input);
     info = null;
     errorDetail = '';

@@ -33,7 +33,7 @@ Verifikasi: semua test lolos memakai fixture dari T0.
 - [x] **T11** `queue_controller`: batas 2 bersamaan, batal, ulangi (F4, F5) + test.
 - [x] **T12** Tampilan antrean.
 - [x] **T13** Halaman Pengaturan dan `settings_store` (F6).
-- [ ] **T14** Banner dependensi hilang dan keadaan error (F7, F8).
+- [x] **T14** Banner dependensi hilang dan keadaan error (F7, F8).
 
 Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d windows`.
 

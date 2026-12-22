@@ -82,4 +82,28 @@ void main() {
     expect(find.text('Dibatalkan'), findsOneWidget);
     expect(find.text('Ulangi'), findsOneWidget);
   });
+
+  testWidgets('banner muncul bila dependensi hilang', (tester) async {
+    await tester.pumpWidget(
+      app(FakeAnalyzer(), null, settings(installed: false)),
+    );
+
+    expect(find.textContaining('belum terpasang'), findsOneWidget);
+    expect(find.textContaining('winget install yt-dlp'), findsOneWidget);
+    expect(find.text('Cek ulang'), findsOneWidget);
+  });
+
+  testWidgets('error analisis bisa dicoba lagi dan dilihat detailnya', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(FakeAnalyzer(null, YtDlpException('Gagal.', 'log asli'))),
+    );
+    await analyze(tester, 'BV1TtUdzGEH1');
+
+    expect(find.text('Coba lagi'), findsOneWidget);
+    await tester.tap(find.text('Detail'));
+    await tester.pumpAndSettle();
+    expect(find.text('log asli'), findsOneWidget);
+  });
 }

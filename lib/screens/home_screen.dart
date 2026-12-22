@@ -9,6 +9,8 @@ import '../controllers/settings_controller.dart';
 import '../models/download_task.dart';
 import '../models/video_info.dart';
 import '../services/ytdlp_service.dart';
+import '../widgets/dependency_banner.dart';
+import '../widgets/error_detail.dart';
 import '../widgets/queue_tile.dart';
 import '../widgets/url_bar.dart';
 import '../widgets/video_card.dart';
@@ -92,6 +94,12 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.settings.missing case final missing
+                when missing.isNotEmpty)
+              DependencyBanner(
+                missing: missing,
+                onRecheck: widget.settings.recheck,
+              ),
             UrlBar(loading: _analyze.loading, onSubmit: _analyze.analyze),
             const SizedBox(height: 16),
             ..._result(context),
@@ -119,10 +127,26 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _result(BuildContext context) {
     if (_analyze.loading) return const [LinearProgressIndicator()];
     if (_analyze.error case final error?) {
+      final detail = _analyze.errorDetail;
       return [
         Text(
           error,
           style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          spacing: 8,
+          children: [
+            OutlinedButton(
+              onPressed: _analyze.retry,
+              child: const Text('Coba lagi'),
+            ),
+            if (detail.isNotEmpty)
+              TextButton(
+                onPressed: () => showErrorDetail(context, detail),
+                child: const Text('Detail'),
+              ),
+          ],
         ),
       ];
     }
