@@ -26,6 +26,7 @@ class Settings {
     this.namePattern = NamePattern.title,
     this.collectionFolder = false,
     this.watchClipboard = true,
+    this.minimizeToTray = false,
     required this.outputDir,
     this.maxHeight,
     this.ytdlpPath,
@@ -53,6 +54,7 @@ class Settings {
       m4a: json['m4a'] == true,
       collectionFolder: json['collectionFolder'] == true,
       watchClipboard: json['watchClipboard'] != false,
+      minimizeToTray: json['minimizeToTray'] == true,
       namePattern: NamePattern.values.firstWhere(
         (p) => p.name == json['namePattern'],
         orElse: () => NamePattern.title,
@@ -93,6 +95,9 @@ class Settings {
   /// Tawarkan link Bilibili yang ada di clipboard saat jendela difokuskan.
   final bool watchClipboard;
 
+  /// Tombol minimize menyembunyikan jendela ke area notifikasi.
+  final bool minimizeToTray;
+
   /// Resolusi bawaan; null berarti tertinggi.
   final int? maxHeight;
 
@@ -116,6 +121,7 @@ class Settings {
     NamePattern? namePattern,
     bool? collectionFolder,
     bool? watchClipboard,
+    bool? minimizeToTray,
     int? Function()? maxHeight,
     String? Function()? ytdlpPath,
     String? Function()? ffmpegPath,
@@ -130,6 +136,7 @@ class Settings {
     namePattern: namePattern ?? this.namePattern,
     collectionFolder: collectionFolder ?? this.collectionFolder,
     watchClipboard: watchClipboard ?? this.watchClipboard,
+    minimizeToTray: minimizeToTray ?? this.minimizeToTray,
     rateLimit: rateLimit != null ? rateLimit() : this.rateLimit,
     maxHeight: maxHeight != null ? maxHeight() : this.maxHeight,
     ytdlpPath: ytdlpPath != null ? ytdlpPath() : this.ytdlpPath,
@@ -148,6 +155,7 @@ class Settings {
     'namePattern': namePattern.name,
     'collectionFolder': collectionFolder,
     'watchClipboard': watchClipboard,
+    'minimizeToTray': minimizeToTray,
     'maxHeight': maxHeight,
     'ytdlpPath': ytdlpPath,
     'ffmpegPath': ffmpegPath,

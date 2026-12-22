@@ -86,4 +86,12 @@ void main() {
       NamePattern.date,
     );
   });
+
+  test('minimize ke tray tersimpan', () {
+    final on = const Settings(outputDir: 'o').copyWith(minimizeToTray: true);
+    expect(
+      Settings.fromJson(on.toJson(), defaultOutputDir: 'o').minimizeToTray,
+      isTrue,
+    );
+  });
 }

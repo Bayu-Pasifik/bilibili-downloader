@@ -32,6 +32,23 @@ bool FlutterWindow::OnCreate() {
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
           flutter_controller_->engine()->messenger(), "bilibili/drop",
           &flutter::StandardMethodCodec::GetInstance());
+  window_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "bilibili/window",
+          &flutter::StandardMethodCodec::GetInstance());
+  window_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        const auto* enabled = std::get_if<bool>(call.arguments());
+        if (call.method_name() == "setTray" && enabled) {
+          tray_.set_enabled(GetHandle(), *enabled);
+          result->Success();
+        } else {
+          result->NotImplemented();
+        }
+      });
+
   RegisterTextDrop(GetHandle(), [this](const std::string& text) {
     drop_channel_->InvokeMethod(
         "drop", std::make_unique<flutter::EncodableValue>(text));
@@ -50,7 +67,9 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  tray_.Remove();
   RevokeTextDrop(GetHandle());
+  window_channel_ = nullptr;
   drop_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -63,6 +82,11 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (const auto handled =
+          tray_.HandleMessage(hwnd, message, wparam, lparam)) {
+    return *handled;
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

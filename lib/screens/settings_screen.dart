@@ -185,6 +185,13 @@ class SettingsScreen extends StatelessWidget {
                     controller.update(s.copyWith(collectionFolder: value)),
               ),
               SwitchListTile(
+                title: const Text('Minimize ke tray'),
+                subtitle: const Text('Download tetap berjalan di latar'),
+                value: s.minimizeToTray,
+                onChanged: (value) =>
+                    controller.update(s.copyWith(minimizeToTray: value)),
+              ),
+              SwitchListTile(
                 title: const Text('Pantau clipboard'),
                 subtitle: const Text(
                   'Tawarkan link Bilibili yang baru disalin',

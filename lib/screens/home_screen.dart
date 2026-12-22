@@ -17,6 +17,7 @@ import '../services/folder_name.dart';
 import '../services/open_path.dart';
 import '../services/queue_store.dart';
 import '../services/text_drop.dart';
+import '../services/tray.dart';
 import '../services/url_validator.dart';
 import '../services/ytdlp_service.dart';
 import '../widgets/dependency_banner.dart';
@@ -114,7 +115,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _queue.tasks;
-    widget.settings.addListener(_applyLimit);
+    widget.settings.addListener(_applySettings);
+    setMinimizeToTray(widget.settings.settings.minimizeToTray);
     // Menutup jendela tidak boleh meninggalkan yt-dlp dan ffmpeg hidup.
     _checkClipboard();
     // Link yang diseret dari browser langsung dianalisis.
@@ -151,7 +153,11 @@ class _HomeScreenState extends State<HomeScreen> {
     if (analyze) _analyze.analyze(links);
   }
 
-  void _applyLimit() => _queue.maxActive = widget.settings.settings.maxActive;
+  void _applySettings() {
+    final settings = widget.settings.settings;
+    _queue.maxActive = settings.maxActive;
+    setMinimizeToTray(settings.minimizeToTray);
+  }
 
   void _download(
     VideoInfo info,
@@ -187,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     listenForDrops(null);
-    widget.settings.removeListener(_applyLimit);
+    widget.settings.removeListener(_applySettings);
     _lifecycle.dispose();
     _queue.dispose();
     _analyze.dispose();
