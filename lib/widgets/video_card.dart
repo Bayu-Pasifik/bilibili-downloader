@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/download_task.dart';
 import '../models/video_info.dart';
+import '../services/clip.dart';
 import 'format.dart';
 import 'part_list.dart';
 
@@ -10,6 +11,7 @@ typedef DownloadRequest = void Function(
   List<VideoPart> parts,
   Quality quality,
   Extras extras,
+  String? section,
 );
 
 class VideoCard extends StatefulWidget {
@@ -49,6 +51,44 @@ class _VideoCardState extends State<VideoCard> {
 
   bool _subtitles = false;
   bool _danmaku = false;
+
+  bool _clip = false;
+  final _from = TextEditingController();
+  final _to = TextEditingController();
+  String? _clipError;
+
+  @override
+  void dispose() {
+    _from.dispose();
+    _to.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final info = widget.info;
+    String? section;
+    // Potongan hanya berlaku untuk satu video.
+    if (_clip && _selected.length == 1) {
+      try {
+        section = parseSection(_from.text, _to.text);
+      } on FormatException catch (e) {
+        setState(() => _clipError = e.message);
+        return;
+      }
+    }
+    setState(() => _clipError = null);
+    widget.onDownload(
+      info,
+      [
+        for (final part in info.parts)
+          if (_selected.contains(part.index)) part,
+      ],
+      _quality,
+      // Waktu subtitle dan danmaku tidak cocok lagi dengan potongan.
+      section == null ? (subtitles: _subtitles, danmaku: _danmaku) : noExtras,
+      section,
+    );
+  }
 
   Quality _initialQuality() {
     final limit = widget.defaultHeight;
@@ -170,23 +210,52 @@ class _VideoCardState extends State<VideoCard> {
                         selected: _danmaku,
                         onSelected: (value) => setState(() => _danmaku = value),
                       ),
+                      if (_selected.length == 1)
+                        FilterChip(
+                          label: const Text('Potong'),
+                          tooltip: 'Unduh sebagian rentang waktu saja',
+                          selected: _clip,
+                          onSelected: (value) => setState(() => _clip = value),
+                        ),
                       FilledButton.icon(
-                        onPressed: _selected.isEmpty
-                            ? null
-                            : () => widget.onDownload(
-                                info,
-                                [
-                                  for (final part in info.parts)
-                                    if (_selected.contains(part.index)) part,
-                                ],
-                                _quality,
-                                (subtitles: _subtitles, danmaku: _danmaku),
-                              ),
+                        onPressed: _selected.isEmpty ? null : _submit,
                         icon: const Icon(Icons.download),
                         label: const Text('Download'),
                       ),
                     ],
                   ),
+                  if (_clip && _selected.length == 1)
+                    Row(
+                      spacing: 8,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final (label, controller) in [
+                          ('Mulai', _from),
+                          ('Selesai', _to),
+                        ])
+                          SizedBox(
+                            width: 110,
+                            child: TextField(
+                              key: ValueKey(label),
+                              controller: controller,
+                              decoration: InputDecoration(
+                                labelText: label,
+                                hintText: 'm:dd',
+                                isDense: true,
+                              ),
+                            ),
+                          ),
+                        if (_clipError case final error?)
+                          Expanded(
+                            child: Text(
+                              error,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                 ],
               ),
             ),

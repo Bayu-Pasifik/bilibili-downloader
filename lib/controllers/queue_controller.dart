@@ -61,6 +61,7 @@ class QueueController extends ChangeNotifier {
     required String outputDir,
     Extras extras = noExtras,
     bool allParts = false,
+    String? section,
   }) {
     // Dua proses yang menulis file yang sama akan saling merusak.
     final duplicate = tasks.any(
@@ -69,6 +70,7 @@ class QueueController extends ChangeNotifier {
           t.quality == quality &&
           t.outputDir == outputDir &&
           t.extras == extras &&
+          t.section == section &&
           (t.status == DownloadStatus.queued ||
               t.status == DownloadStatus.paused ||
               t.isActive),
@@ -83,6 +85,7 @@ class QueueController extends ChangeNotifier {
         outputDir: outputDir,
         extras: extras,
         allParts: allParts,
+        section: section,
       ),
     );
     _pump();

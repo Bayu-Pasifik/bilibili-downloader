@@ -71,7 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
           title: task.title,
           filePath: task.filePath!,
           quality: task.quality.label,
-          url: task.url,
+          // Potongan tidak dihitung sebagai "sudah diunduh".
+          url: task.section == null ? task.url : null,
           finishedAt: DateTime.now(),
         ),
       );
@@ -200,6 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
     List<VideoPart> parts,
     Quality quality,
     Extras extras,
+    String? section,
   ) async {
     final settings = widget.settings.settings;
     // Gabungan beberapa link bukan satu koleksi.
@@ -225,6 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
             : '${info.title} - ${part.title}',
         quality: quality,
         extras: extras,
+        section: section,
         // Entri tanpa ?p= belum dipecah per part.
         allParts:
             info.separate &&

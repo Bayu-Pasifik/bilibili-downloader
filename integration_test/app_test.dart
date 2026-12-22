@@ -448,6 +448,33 @@ void main() {
     }
   });
 
+  testWidgets('hanya rentang waktu yang diminta diunduh', (tester) async {
+    final history = HistoryController();
+    await tester.pumpWidget(app(history: history));
+    await tester.enterText(find.byType(TextField), video);
+    await tester.tap(find.text('Analisis'));
+    await waitFor(tester, find.byType(DropdownButton<Quality>));
+    await tester.tap(find.byType(DropdownButton<Quality>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('360p').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'Potong'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('Mulai')), '0:10');
+    await tester.enterText(find.byKey(const ValueKey('Selesai')), '0:25');
+    await tester.tap(find.text('Download'));
+    // "Selesai" juga label isian waktu, jadi ditunggu tombolnya.
+    await waitFor(tester, find.text('Buka folder'));
+    final path = history.entries.single.filePath;
+    expect(path, endsWith('[clip 10-25].mp4'));
+    expect(dir.listSync(), hasLength(1), reason: 'file utuh harus dibuang');
+    final probe = await Process.run('ffprobe', [
+      '-v', 'error', '-show_entries', 'format=duration', //
+      '-of', 'csv=p=0', path,
+    ]);
+    expect(double.parse('${probe.stdout}'.trim()), closeTo(15, 1));
+  });
+
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));
     await store.save([

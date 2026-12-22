@@ -152,7 +152,10 @@ List<String> downloadArgs(
     '-P',
     task.outputDir,
     '-o',
-    '${options.nameTemplate}.%(ext)s',
+    // Potongan tidak boleh menimpa video utuh atau potongan lain. Penanda
+    // .full dibuang setelah file utuhnya dipotong.
+    '${options.nameTemplate}'
+        '${task.section == null ? '' : ' [clip ${task.section}].full'}.%(ext)s',
     '--windows-filenames',
     '--progress',
     '--progress-template',
@@ -164,6 +167,27 @@ List<String> downloadArgs(
     'after_move:FILE|%(filepath)s',
     '--',
     task.url,
+  ];
+}
+
+/// Bilibili menolak (403) ffmpeg yang mengambil rentang langsung dari
+/// server, jadi file utuh diunduh dulu lalu dipotong di sini.
+List<String> clipArgs(
+  String input,
+  String output, {
+  required String section,
+  required bool audioOnly,
+}) {
+  final [start, end] = section.split('-');
+  return [
+    '-v', 'error', '-y', //
+    '-ss', start,
+    if (end != 'inf') ...['-to', end],
+    '-i', input,
+    '-map', '0', '-c', 'copy',
+    // Video dikodekan ulang agar mulai tepat, bukan di keyframe terdekat.
+    if (!audioOnly) ...['-c:v:0', 'libx264', '-crf', '18'],
+    output,
   ];
 }
 
@@ -253,7 +277,7 @@ class YtDlpService implements Analyzer, Downloader {
           options: options,
         ),
         onEvent,
-        danmaku: task.extras.danmaku,
+        task: task,
       );
 }
 
@@ -273,13 +297,13 @@ class _ProcessDownload implements DownloadHandle {
     this._service,
     this._args,
     this._onEvent, {
-    required this.danmaku,
+    required this.task,
   }) {
     result = _run();
   }
 
   final YtDlpService _service;
-  final bool danmaku;
+  final DownloadTask task;
   final List<String> _args;
   final void Function(OutputEvent) _onEvent;
   Process? _process;
@@ -319,13 +343,45 @@ class _ProcessDownload implements DownloadHandle {
     if (files.isEmpty) {
       throw YtDlpException('File hasil tidak ditemukan.', detail);
     }
-    if (danmaku) {
+    if (task.section case final section?) {
+      for (final (i, file) in files.indexed) {
+        files[i] = await _cut(file, section);
+      }
+    }
+    if (task.extras.danmaku) {
       for (final file in files) {
         await convertDanmaku(file);
       }
     }
     // Video multi-part menghasilkan banyak file; yang dibuka part pertama.
     return files.first;
+  }
+
+  Future<String> _cut(String source, String section) async {
+    _onEvent(const ProcessingEvent());
+    final output = p.join(
+      p.dirname(source),
+      p.basename(source).replaceFirst('.full.', '.'),
+    );
+    final process = await Process.start(
+      _service.ffmpegPath,
+      clipArgs(
+        source,
+        output,
+        section: section,
+        audioOnly: task.quality.audioOnly,
+      ),
+    );
+    _process = process;
+    if (_cancelled) await killTree(process);
+    final errors = process.stderr.transform(_decoder).join();
+    unawaited(process.stdout.drain<void>());
+    final code = await process.exitCode;
+    final detail = await errors;
+    if (_cancelled) throw YtDlpException('Dibatalkan.');
+    if (code != 0) throw YtDlpException('Video gagal dipotong.', detail);
+    await File(source).delete();
+    return output;
   }
 
   @override

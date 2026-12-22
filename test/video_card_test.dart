@@ -1,5 +1,6 @@
 import 'package:bilibili_downloader/models/download_task.dart';
 import 'package:bilibili_downloader/models/video_info.dart';
+import 'package:bilibili_downloader/services/clip.dart';
 import 'package:bilibili_downloader/widgets/video_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,15 @@ const info = VideoInfo(
 );
 
 void main() {
+  test('rentang waktu dibaca dalam detik', () {
+    expect(parseSection('', ''), isNull);
+    expect(parseSection('1:30', '1:02:03'), '90-3723');
+    expect(parseSection('10', ''), '10-inf');
+    for (final (from, to) in [('2:00', '1:00'), ('a', ''), ('1:75', '')]) {
+      expect(() => parseSection(from, to), throwsFormatException);
+    }
+  });
+
   testWidgets('hanya part yang dicentang yang diunduh', (tester) async {
     List<VideoPart>? requested;
     await tester.pumpWidget(
@@ -22,7 +32,7 @@ void main() {
         home: Scaffold(
           body: VideoCard(
             info: info,
-            onDownload: (_, parts, _, _) => requested = parts,
+            onDownload: (_, parts, _, _, _) => requested = parts,
           ),
         ),
       ),
@@ -48,7 +58,7 @@ void main() {
         home: Scaffold(
           body: VideoCard(
             info: info,
-            onDownload: (_, _, _, extras) => requested = extras,
+            onDownload: (_, _, _, extras, _) => requested = extras,
           ),
         ),
       ),
