@@ -30,6 +30,7 @@ class Engine implements Analyzer, Downloader {
       ytdlpPath: ytdlp,
       ffmpegPath: ffmpeg,
       cookies: cookieArgs(file: file, firefox: s.firefoxCookies),
+      options: DownloadOptions(rateLimit: s.rateLimit),
     );
   }
 

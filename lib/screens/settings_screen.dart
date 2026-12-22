@@ -23,6 +23,16 @@ class SettingsScreen extends StatelessWidget {
   final AppUpdater updater;
   final Future<void> Function(Future<void> Function() install) onInstall;
 
+  /// KB/s ke label.
+  static const _rates = {
+    0: 'Tanpa batas',
+    512: '512 KB/s',
+    1024: '1 MB/s',
+    2048: '2 MB/s',
+    5120: '5 MB/s',
+    10240: '10 MB/s',
+  };
+
   static const _heights = [2160, 1440, 1080, 720, 480, 360];
 
   Future<void> _pickOutputDir() async {
@@ -108,6 +118,22 @@ class SettingsScreen extends StatelessWidget {
                   ],
                   onChanged: (value) =>
                       controller.update(s.copyWith(maxActive: value)),
+                ),
+              ),
+              ListTile(
+                title: const Text('Batas kecepatan per download'),
+                trailing: DropdownButton<int>(
+                  key: const ValueKey('rateLimit'),
+                  value: _rates.containsKey(s.rateLimit ?? 0)
+                      ? s.rateLimit ?? 0
+                      : 0,
+                  items: [
+                    for (final MapEntry(:key, :value) in _rates.entries)
+                      DropdownMenuItem(value: key, child: Text(value)),
+                  ],
+                  onChanged: (value) => controller.update(
+                    s.copyWith(rateLimit: () => value == 0 ? null : value),
+                  ),
                 ),
               ),
               ListTile(

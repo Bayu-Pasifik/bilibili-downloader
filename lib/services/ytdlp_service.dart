@@ -70,16 +70,26 @@ List<String> detailArgs(String url, {List<String> cookies = const []}) => [
   url,
 ];
 
+/// Pilihan dari Pengaturan yang berlaku untuk semua download.
+class DownloadOptions {
+  const DownloadOptions({this.rateLimit});
+
+  /// KB/s; null berarti tanpa batas.
+  final int? rateLimit;
+}
+
 List<String> downloadArgs(
   DownloadTask task, {
   required String ffmpegDir,
   List<String> cookies = const [],
+  DownloadOptions options = const DownloadOptions(),
 }) {
   final quality = task.quality;
   return [
     ..._baseArgs,
     ...cookies,
     '--newline',
+    if (options.rateLimit case final rate?) ...['--limit-rate', '${rate}K'],
     task.allParts ? '--yes-playlist' : '--no-playlist',
     if (quality.audioOnly) ...[
       '-f', 'ba', '-x', '--audio-format', 'mp3', //
@@ -132,11 +142,13 @@ class YtDlpService implements Analyzer, Downloader {
     required this.ytdlpPath,
     required this.ffmpegPath,
     this.cookies = const [],
+    this.options = const DownloadOptions(),
   });
 
   final String ytdlpPath;
   final String ffmpegPath;
   final List<String> cookies;
+  final DownloadOptions options;
 
   @override
   Future<VideoInfo> analyze(String url) async {
@@ -198,7 +210,12 @@ class YtDlpService implements Analyzer, Downloader {
   DownloadHandle start(DownloadTask task, void Function(OutputEvent) onEvent) =>
       _ProcessDownload(
         this,
-        downloadArgs(task, ffmpegDir: p.dirname(ffmpegPath), cookies: cookies),
+        downloadArgs(
+          task,
+          ffmpegDir: p.dirname(ffmpegPath),
+          cookies: cookies,
+          options: options,
+        ),
         onEvent,
         danmaku: task.extras.danmaku,
       );

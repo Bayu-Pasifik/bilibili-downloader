@@ -130,6 +130,36 @@ void main() {
   );
 
   test(
+    'batas kecepatan dipatuhi',
+    () async {
+      const limit = 100; // KB/s
+      final dir = Directory('${out.path}/rate')..createSync();
+      final slow = YtDlpService(
+        ytdlpPath: service.ytdlpPath,
+        ffmpegPath: service.ffmpegPath,
+        options: const DownloadOptions(rateLimit: limit),
+      );
+      final speeds = <double>[];
+      await slow.start(
+        DownloadTask(
+          id: 1,
+          url: single,
+          title: 'live',
+          quality: const Quality.audio(),
+          outputDir: dir.path,
+        ),
+        (event) {
+          if (event case ProgressEvent(:final speed?)) speeds.add(speed);
+        },
+      ).result;
+      // Kecepatan yang dilaporkan di akhir adalah rata-rata seluruh unduhan.
+      expect(speeds.last, lessThan(limit * 1024 * 1.5));
+    },
+    skip: !_live,
+    timeout: const Timeout(Duration(minutes: 4)),
+  );
+
+  test(
     'batal tidak menyisakan proses',
     () async {
       final handle = service.start(

@@ -54,4 +54,13 @@ void main() {
       3,
     );
   });
+
+  test('batas kecepatan', () {
+    final limited = Settings.fromJson({
+      'rateLimit': 512,
+    }, defaultOutputDir: 'o');
+    expect(limited.rateLimit, 512);
+    expect(limited.toJson()['rateLimit'], 512);
+    expect(limited.copyWith(rateLimit: () => null).rateLimit, isNull);
+  });
 }

@@ -10,6 +10,7 @@ Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara of
 - Video multi-part: pilih part yang mau diunduh
 - Link koleksi/seri atau daftar video channel (maksimal 200 video); video multi-part di dalamnya diunduh semua part-nya
 - Subtitle (`.srt`, butuh login) dan danmaku (`.xml` dan `.ass`) sebagai file terpisah
+- Batas kecepatan download
 - Hapus item antrean atau bersihkan yang selesai
 - Antrean dengan progress, jeda, batal, dan ulangi (bawaan 2 bersamaan, bisa diatur 1 sampai 5)
 - Download yang belum selesai dilanjutkan saat aplikasi dibuka lagi

@@ -4,6 +4,7 @@ const maxParallelDownloads = 5;
 class Settings {
   const Settings({
     this.maxActive = 2,
+    this.rateLimit,
     required this.outputDir,
     this.maxHeight,
     this.ytdlpPath,
@@ -24,7 +25,9 @@ class Settings {
 
     final height = json['maxHeight'];
     final active = json['maxActive'];
+    final rate = json['rateLimit'];
     return Settings(
+      rateLimit: rate is int && rate > 0 ? rate : null,
       maxActive: active is int ? active.clamp(1, maxParallelDownloads) : 2,
       outputDir: text('outputDir') ?? defaultOutputDir,
       maxHeight: height is int ? height : null,
@@ -39,6 +42,9 @@ class Settings {
 
   /// Jumlah download yang berjalan bersamaan.
   final int maxActive;
+
+  /// Batas kecepatan tiap download dalam KB/s; null berarti tanpa batas.
+  final int? rateLimit;
 
   /// Resolusi bawaan; null berarti tertinggi.
   final int? maxHeight;
@@ -56,6 +62,7 @@ class Settings {
   Settings copyWith({
     String? outputDir,
     int? maxActive,
+    int? Function()? rateLimit,
     int? Function()? maxHeight,
     String? Function()? ytdlpPath,
     String? Function()? ffmpegPath,
@@ -64,6 +71,7 @@ class Settings {
   }) => Settings(
     outputDir: outputDir ?? this.outputDir,
     maxActive: maxActive ?? this.maxActive,
+    rateLimit: rateLimit != null ? rateLimit() : this.rateLimit,
     maxHeight: maxHeight != null ? maxHeight() : this.maxHeight,
     ytdlpPath: ytdlpPath != null ? ytdlpPath() : this.ytdlpPath,
     ffmpegPath: ffmpegPath != null ? ffmpegPath() : this.ffmpegPath,
@@ -74,6 +82,7 @@ class Settings {
   Map<String, dynamic> toJson() => {
     'outputDir': outputDir,
     'maxActive': maxActive,
+    'rateLimit': rateLimit,
     'maxHeight': maxHeight,
     'ytdlpPath': ytdlpPath,
     'ffmpegPath': ffmpegPath,
