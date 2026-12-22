@@ -1,0 +1,53 @@
+# Task: Bilibili Downloader
+
+Acuan: [PRD.md](PRD.md), [DESIGN.md](DESIGN.md). Dikerjakan berurutan; satu fase selesai dan lolos verifikasi sebelum lanjut.
+
+## Fase 0: Validasi
+
+- [ ] **T0** Pasang `yt-dlp` (`winget install yt-dlp.yt-dlp`). Jalankan perintah di DESIGN bagian 4 pada video biasa, multi-part, dan `b23.tv`. Simpan JSON, keluaran progress, dan pesan error sebagai fixture di `test/fixtures/`. Catat kualitas maksimum tanpa login.
+
+Verifikasi: satu file MP4 bervideo dan beraudio berhasil diunduh dari terminal.
+
+## Fase 1: Fondasi
+
+- [ ] **T1** `git init`, commit kondisi awal.
+- [ ] **T2** Tambah dependensi, buat struktur folder, ganti template counter dengan kerangka aplikasi dan tema.
+- [ ] **T3** `url_validator.dart` + test.
+- [ ] **T4** `binary_locator.dart` + test (F7).
+
+Verifikasi: `flutter analyze` dan `flutter test` bersih.
+
+## Fase 2: Mesin download
+
+- [ ] **T5** Model data dan parsing JSON metadata + test.
+- [ ] **T6** `progress_parser.dart` + test.
+- [ ] **T7** `error_mapper.dart` + test (F8).
+- [ ] **T8** `ytdlp_service.dart`: analisis, download, batal + test penyusunan argumen.
+
+Verifikasi: semua test lolos memakai fixture dari T0.
+
+## Fase 3: Antarmuka
+
+- [ ] **T9** `analyze_controller`, kolom URL, kartu video (F1, F2).
+- [ ] **T10** Daftar part (F3).
+- [ ] **T11** `queue_controller`: batas 2 bersamaan, batal, ulangi (F4, F5) + test.
+- [ ] **T12** Tampilan antrean.
+- [ ] **T13** Halaman Pengaturan dan `settings_store` (F6).
+- [ ] **T14** Banner dependensi hilang dan keadaan error (F7, F8).
+
+Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d windows`.
+
+## Fase 4: Perapian
+
+- [ ] **T15** Uji manual sesuai DESIGN bagian 10, perbaiki temuan.
+- [ ] **T16** Nama aplikasi, ikon, ukuran jendela minimum.
+- [ ] **T17** README: cara pasang dependensi, menjalankan, dan build.
+- [ ] **T18** `flutter build windows --release`, coba `.exe` hasilnya.
+
+## Fase 5: v1.1 (setelah MVP disetujui)
+
+- [ ] Cookies/login
+- [ ] Subtitle dan danmaku
+- [ ] Riwayat download
+- [ ] Update `yt-dlp` dari aplikasi
+- [ ] Installer dengan binary bawaan
