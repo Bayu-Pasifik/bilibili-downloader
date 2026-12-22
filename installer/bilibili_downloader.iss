@@ -6,6 +6,7 @@
 AppId={{5B0B7C7E-9D0B-4C55-9F1E-2A6C3B8E7D41}
 AppName={#AppName}
 AppVersion={#AppVersion}
+AppPublisher=Bayu-Pasifik
 DefaultDirName={autopf}\{#AppName}
 DisableProgramGroupPage=yes
 ; Per pengguna: tanpa admin, dan yt-dlp di dalamnya bisa memperbarui diri.

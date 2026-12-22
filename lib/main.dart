@@ -11,6 +11,7 @@ import 'models/download_task.dart';
 import 'screens/home_screen.dart';
 import 'services/engine.dart';
 import 'services/history_store.dart';
+import 'services/migrate_data.dart';
 import 'services/notifier.dart';
 import 'services/open_path.dart';
 import 'services/queue_store.dart';
@@ -21,6 +22,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final downloads = await getDownloadsDirectory();
   final support = await getApplicationSupportDirectory();
+  // %APPDATA%\<CompanyName>\<ProductName>; dulu CompanyName = com.example.
+  await migrateData(
+    Directory(
+      p.join(
+        support.parent.parent.path,
+        'com.example',
+        p.basename(support.path),
+      ),
+    ),
+    support,
+  );
   final store = SettingsStore(
     File(p.join(support.path, 'settings.json')),
     defaultOutputDir: downloads!.path,
