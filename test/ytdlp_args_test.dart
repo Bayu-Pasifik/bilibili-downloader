@@ -13,7 +13,8 @@ DownloadTask task(Quality quality) => DownloadTask(
 void main() {
   test('video dibatasi resolusi dan URL setelah --', () {
     final args = downloadArgs(task(const Quality.video(720)), ffmpegDir: 'f');
-    expect(args, contains('bv*[height<=720]+ba/b[height<=720]'));
+    expect(args, containsAllInOrder(['-f', 'bv*+ba/b', '-S']));
+    expect(args, contains('res:720,vcodec:h264'));
     expect(args, contains('--ignore-config'));
     expect(args.sublist(args.length - 2), [
       '--',
@@ -23,7 +24,7 @@ void main() {
 
   test('tanpa batas resolusi', () {
     final args = downloadArgs(task(const Quality.video()), ffmpegDir: 'f');
-    expect(args, contains('bv*+ba/b'));
+    expect(args, contains('vcodec:h264'));
   });
 
   test('audio saja', () {

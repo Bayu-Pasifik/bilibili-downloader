@@ -9,90 +9,105 @@
  "formats": [
   {
    "format_id": "30216",
+   "width": null,
    "height": null,
    "vcodec": "none",
    "acodec": "mp4a.40.2"
   },
   {
    "format_id": "30232",
+   "width": null,
    "height": null,
    "vcodec": "none",
    "acodec": "mp4a.40.2"
   },
   {
    "format_id": "30280",
+   "width": null,
    "height": null,
    "vcodec": "none",
    "acodec": "mp4a.40.2"
   },
   {
    "format_id": "30016",
+   "width": 636,
    "height": 360,
    "vcodec": "avc1.640033",
    "acodec": "none"
   },
   {
    "format_id": "30011",
+   "width": 636,
    "height": 360,
    "vcodec": "hvc1.1.6.L120.90",
    "acodec": "none"
   },
   {
    "format_id": "100022",
+   "width": 636,
    "height": 360,
    "vcodec": "av01.0.08M.08.0.110.01.01.01.0",
    "acodec": "none"
   },
   {
    "format_id": "30032",
+   "width": 848,
    "height": 480,
    "vcodec": "avc1.640033",
    "acodec": "none"
   },
   {
    "format_id": "30033",
+   "width": 848,
    "height": 480,
    "vcodec": "hvc1.1.6.L120.90",
    "acodec": "none"
   },
   {
    "format_id": "100023",
+   "width": 848,
    "height": 480,
    "vcodec": "av01.0.08M.08.0.110.01.01.01.0",
    "acodec": "none"
   },
   {
    "format_id": "30064",
+   "width": 1272,
    "height": 720,
    "vcodec": "avc1.640033",
    "acodec": "none"
   },
   {
    "format_id": "30066",
+   "width": 1272,
    "height": 720,
    "vcodec": "hvc1.1.6.L120.90",
    "acodec": "none"
   },
   {
    "format_id": "100024",
+   "width": 1272,
    "height": 720,
    "vcodec": "av01.0.08M.08.0.110.01.01.01.0",
    "acodec": "none"
   },
   {
    "format_id": "30080",
+   "width": 1908,
    "height": 1080,
    "vcodec": "avc1.640033",
    "acodec": "none"
   },
   {
    "format_id": "30077",
+   "width": 1908,
    "height": 1080,
    "vcodec": "hvc1.1.6.L150.90",
    "acodec": "none"
   },
   {
    "format_id": "100026",
+   "width": 1908,
    "height": 1080,
    "vcodec": "av01.0.08M.08.0.110.01.01.01.0",
    "acodec": "none"

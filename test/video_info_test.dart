@@ -33,6 +33,17 @@ void main() {
     expect(merged.title, info.title);
   });
 
+  test('video vertikal memakai sisi terpendek', () {
+    final info = VideoInfo.fromJson({
+      'id': 'x',
+      'formats': [
+        {'vcodec': 'avc1', 'width': 1056, 'height': 1920},
+        {'vcodec': 'avc1', 'width': 1280, 'height': 720},
+      ],
+    }, url: 'x');
+    expect(info.heights, [1056, 720]);
+  });
+
   test('playlist kosong ditolak', () {
     expect(
       () => VideoInfo.fromJson({'entries': <dynamic>[]}, url: 'x'),

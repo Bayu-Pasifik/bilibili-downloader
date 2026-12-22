@@ -43,9 +43,6 @@ List<String> analyzeArgs(String url) => [
 
 List<String> downloadArgs(DownloadTask task, {required String ffmpegDir}) {
   final quality = task.quality;
-  final filter = quality.maxHeight == null
-      ? ''
-      : '[height<=${quality.maxHeight}]';
   return [
     ..._baseArgs,
     '--newline',
@@ -53,10 +50,13 @@ List<String> downloadArgs(DownloadTask task, {required String ffmpegDir}) {
     if (quality.audioOnly) ...[
       '-f', 'ba', '-x', '--audio-format', 'mp3', //
     ] else ...[
-      '-f',
-      'bv*$filter+ba/b$filter',
+      '-f', 'bv*+ba/b',
+      // res = sisi terpendek; memilih yang terbesar tanpa melewati batas.
       '-S',
-      'vcodec:h264',
+      [
+        if (quality.maxHeight case final limit?) 'res:$limit',
+        'vcodec:h264',
+      ].join(','),
       '--merge-output-format',
       'mp4',
     ],

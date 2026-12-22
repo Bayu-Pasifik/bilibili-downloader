@@ -58,7 +58,7 @@ class VideoInfo {
     final heights = <int>{
       for (final format in json['formats'] as List<dynamic>? ?? const [])
         if ((format as Map<String, dynamic>)['vcodec'] != 'none')
-          if (format['height'] case final num height) height.toInt(),
+          ?_resolution(format),
     }.toList()..sort((a, b) => b.compareTo(a));
 
     return VideoInfo(
@@ -83,7 +83,8 @@ class VideoInfo {
   final Duration? duration;
   final List<VideoPart> parts;
 
-  /// Resolusi yang tersedia, dari yang tertinggi.
+  /// Resolusi yang tersedia (sisi terpendek, sehingga video vertikal
+  /// 1080x1920 tetap disebut 1080p), dari yang tertinggi.
   final List<int> heights;
 
   /// Playlist tidak membawa format dan thumbnail; diambil dari part pertama.
@@ -96,6 +97,13 @@ class VideoInfo {
     thumbnailUrl: thumbnailUrl ?? firstPart.thumbnailUrl,
     duration: duration,
   );
+
+  static int? _resolution(Map<String, dynamic> format) {
+    final height = format['height'];
+    if (height is! num) return null;
+    final width = format['width'];
+    return (width is num && width < height ? width : height).toInt();
+  }
 
   static Duration? _duration(Object? seconds) =>
       seconds is num ? Duration(milliseconds: (seconds * 1000).round()) : null;
