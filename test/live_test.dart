@@ -190,6 +190,39 @@ void main() {
   );
 
   test(
+    'format MKV dan M4A',
+    () async {
+      final dir = Directory('${out.path}/format')..createSync();
+      final other = YtDlpService(
+        ytdlpPath: service.ytdlpPath,
+        ffmpegPath: service.ffmpegPath,
+        options: const DownloadOptions(mkv: true, m4a: true),
+      );
+      for (final (quality, extension) in [
+        (const Quality.video(360), '.mkv'),
+        (const Quality.audio(), '.m4a'),
+      ]) {
+        final path = await other
+            .start(
+              DownloadTask(
+                id: 1,
+                url: single,
+                title: 'live',
+                quality: quality,
+                outputDir: dir.path,
+              ),
+              (_) {},
+            )
+            .result;
+        expect(path, endsWith(extension));
+        expect(File(path).lengthSync(), greaterThan(100000));
+      }
+    },
+    skip: !_live,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
     'batal tidak menyisakan proses',
     () async {
       final handle = service.start(

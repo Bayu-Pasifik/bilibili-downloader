@@ -72,7 +72,15 @@ List<String> detailArgs(String url, {List<String> cookies = const []}) => [
 
 /// Pilihan dari Pengaturan yang berlaku untuk semua download.
 class DownloadOptions {
-  const DownloadOptions({this.rateLimit, this.saveCover = false});
+  const DownloadOptions({
+    this.rateLimit,
+    this.saveCover = false,
+    this.mkv = false,
+    this.m4a = false,
+  });
+
+  final bool mkv;
+  final bool m4a;
 
   final bool saveCover;
 
@@ -95,7 +103,9 @@ List<String> downloadArgs(
     if (options.rateLimit case final rate?) ...['--limit-rate', '${rate}K'],
     task.allParts ? '--yes-playlist' : '--no-playlist',
     if (quality.audioOnly) ...[
-      '-f', 'ba', '-x', '--audio-format', 'mp3', //
+      // Sumber M4A tidak perlu dikonversi ulang.
+      '-f', options.m4a ? 'ba[ext=m4a]/ba' : 'ba',
+      '-x', '--audio-format', options.m4a ? 'm4a' : 'mp3',
     ] else ...[
       '-f', 'bv*+ba/b',
       // res = sisi terpendek; memilih yang terbesar tanpa melewati batas.
@@ -105,7 +115,9 @@ List<String> downloadArgs(
         'vcodec:h264',
       ].join(','),
       '--merge-output-format',
-      'mp4',
+      options.mkv ? 'mkv' : 'mp4',
+      // Berlaku juga bila sumbernya satu file yang tidak perlu digabung.
+      if (options.mkv) ...['--remux-video', 'mkv'],
     ],
     if (task.extras != noExtras) ...[
       '--write-subs',

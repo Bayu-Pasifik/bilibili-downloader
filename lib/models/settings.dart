@@ -6,6 +6,8 @@ class Settings {
     this.maxActive = 2,
     this.rateLimit,
     this.saveCover = false,
+    this.mkv = false,
+    this.m4a = false,
     required this.outputDir,
     this.maxHeight,
     this.ytdlpPath,
@@ -29,6 +31,8 @@ class Settings {
     final rate = json['rateLimit'];
     return Settings(
       saveCover: json['saveCover'] == true,
+      mkv: json['mkv'] == true,
+      m4a: json['m4a'] == true,
       rateLimit: rate is int && rate > 0 ? rate : null,
       maxActive: active is int ? active.clamp(1, maxParallelDownloads) : 2,
       outputDir: text('outputDir') ?? defaultOutputDir,
@@ -51,6 +55,12 @@ class Settings {
   /// Simpan gambar sampul di sebelah hasil download.
   final bool saveCover;
 
+  /// Wadah video MKV, bukan MP4.
+  final bool mkv;
+
+  /// Audio asli Bilibili (M4A) tanpa konversi, bukan MP3.
+  final bool m4a;
+
   /// Resolusi bawaan; null berarti tertinggi.
   final int? maxHeight;
 
@@ -69,6 +79,8 @@ class Settings {
     int? maxActive,
     int? Function()? rateLimit,
     bool? saveCover,
+    bool? mkv,
+    bool? m4a,
     int? Function()? maxHeight,
     String? Function()? ytdlpPath,
     String? Function()? ffmpegPath,
@@ -78,6 +90,8 @@ class Settings {
     outputDir: outputDir ?? this.outputDir,
     maxActive: maxActive ?? this.maxActive,
     saveCover: saveCover ?? this.saveCover,
+    mkv: mkv ?? this.mkv,
+    m4a: m4a ?? this.m4a,
     rateLimit: rateLimit != null ? rateLimit() : this.rateLimit,
     maxHeight: maxHeight != null ? maxHeight() : this.maxHeight,
     ytdlpPath: ytdlpPath != null ? ytdlpPath() : this.ytdlpPath,
@@ -91,6 +105,8 @@ class Settings {
     'maxActive': maxActive,
     'rateLimit': rateLimit,
     'saveCover': saveCover,
+    'mkv': mkv,
+    'm4a': m4a,
     'maxHeight': maxHeight,
     'ytdlpPath': ytdlpPath,
     'ffmpegPath': ffmpegPath,

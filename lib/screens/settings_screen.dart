@@ -136,6 +136,32 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              ListTile(
+                title: const Text('Format video'),
+                trailing: DropdownButton<bool>(
+                  key: const ValueKey('videoFormat'),
+                  value: s.mkv,
+                  items: const [
+                    DropdownMenuItem(value: false, child: Text('MP4')),
+                    DropdownMenuItem(value: true, child: Text('MKV')),
+                  ],
+                  onChanged: (value) =>
+                      controller.update(s.copyWith(mkv: value)),
+                ),
+              ),
+              ListTile(
+                title: const Text('Format audio saja'),
+                trailing: DropdownButton<bool>(
+                  key: const ValueKey('audioFormat'),
+                  value: s.m4a,
+                  items: const [
+                    DropdownMenuItem(value: false, child: Text('MP3')),
+                    DropdownMenuItem(value: true, child: Text('M4A (asli)')),
+                  ],
+                  onChanged: (value) =>
+                      controller.update(s.copyWith(m4a: value)),
+                ),
+              ),
               SwitchListTile(
                 title: const Text('Simpan cover'),
                 subtitle: const Text('Gambar sampul di sebelah hasil download'),

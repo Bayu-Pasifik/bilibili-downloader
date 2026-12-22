@@ -71,4 +71,10 @@ void main() {
       isTrue,
     );
   });
+
+  test('format tersimpan', () {
+    final other = const Settings(outputDir: 'o').copyWith(mkv: true, m4a: true);
+    final loaded = Settings.fromJson(other.toJson(), defaultOutputDir: 'o');
+    expect((loaded.mkv, loaded.m4a), (true, true));
+  });
 }

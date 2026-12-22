@@ -83,7 +83,7 @@ void main() {
     // Kualitas terendah yang tersedia agar uji tidak lama.
     await tester.tap(find.byType(DropdownButton<Quality>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Audio saja (MP3)').last);
+    await tester.tap(find.text('Audio saja').last);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilterChip, 'Danmaku'));
     await tester.tap(find.text('Download'));

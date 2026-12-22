@@ -7,7 +7,7 @@ class Quality {
   final bool audioOnly;
 
   String get label => audioOnly
-      ? 'Audio saja (MP3)'
+      ? 'Audio saja'
       : maxHeight == null
       ? 'Terbaik'
       : '${maxHeight}p';
