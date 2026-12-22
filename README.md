@@ -41,6 +41,14 @@ flutter build windows --release
 
 Hasil build ada di `build\windows\x64\runner\Release\`. Salin seluruh folder itu, bukan hanya `.exe`.
 
+Untuk installer dan zip portable (butuh [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+
+```
+powershell -ExecutionPolicy Bypass -File tool\package.ps1
+```
+
+Hasilnya di `build\dist\`. `yt-dlp`, `ffmpeg`, dan `ffprobe` dari `PATH` ikut disertakan; tambahkan `-NoTools` untuk melewatinya.
+
 ## Test
 
 ```

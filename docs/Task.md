@@ -50,7 +50,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 - [x] Subtitle dan danmaku
 - [x] Riwayat download
 - [x] Update `yt-dlp` dari aplikasi
-- [ ] Installer dengan binary bawaan
+- [x] Installer dengan binary bawaan dan zip portable
 
 ## Fase 6: Penyempurnaan
 
