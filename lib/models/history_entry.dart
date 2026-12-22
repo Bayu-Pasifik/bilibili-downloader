@@ -4,6 +4,7 @@ class HistoryEntry {
     required this.filePath,
     required this.quality,
     required this.finishedAt,
+    this.url,
   });
 
   /// Null bila entri rusak.
@@ -21,6 +22,11 @@ class HistoryEntry {
         filePath: filePath,
         quality: quality,
         finishedAt: time,
+        // Entri lama belum menyimpan link.
+        url: switch ((json as Map)['url']) {
+          final String url => url,
+          _ => null,
+        },
       );
     }
     return null;
@@ -31,10 +37,14 @@ class HistoryEntry {
   final String quality;
   final DateTime finishedAt;
 
+  /// Link sumber.
+  final String? url;
+
   Map<String, dynamic> toJson() => {
     'title': title,
     'filePath': filePath,
     'quality': quality,
     'finishedAt': finishedAt.toIso8601String(),
+    'url': ?url,
   };
 }

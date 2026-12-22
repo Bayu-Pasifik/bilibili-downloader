@@ -69,6 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
           title: task.title,
           filePath: task.filePath!,
           quality: task.quality.label,
+          url: task.url,
           finishedAt: DateTime.now(),
         ),
       );
@@ -159,6 +160,27 @@ class _HomeScreenState extends State<HomeScreen> {
     setMinimizeToTray(settings.minimizeToTray);
   }
 
+  Future<void> _openHistory() async {
+    final url = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            HistoryScreen(controller: widget.history, open: widget.open),
+      ),
+    );
+    if (url != null) await _analyze.analyze(url);
+  }
+
+  /// Video hasil analisis yang filenya sudah ada menurut riwayat.
+  int _downloadedCount(VideoInfo info) {
+    final known = {
+      for (final entry in widget.history.entries)
+        if (entry.url case final url? when File(entry.filePath).existsSync())
+          videoKey(url),
+    };
+    return info.parts.where((p) => known.contains(videoKey(p.url))).length;
+  }
+
   void _download(
     VideoInfo info,
     List<VideoPart> parts,
@@ -209,15 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             tooltip: 'Riwayat',
             icon: const Icon(Icons.history),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => HistoryScreen(
-                  controller: widget.history,
-                  open: widget.open,
-                ),
-              ),
-            ),
+            onPressed: _openHistory,
           ),
           IconButton(
             tooltip: 'Pengaturan',
@@ -236,7 +250,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([_analyze, _queue, widget.settings]),
+        listenable: Listenable.merge([
+          _analyze,
+          _queue,
+          widget.settings,
+          widget.history,
+        ]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -345,6 +364,7 @@ class _HomeScreenState extends State<HomeScreen> {
         VideoCard(
           key: ValueKey(info),
           info: info,
+          downloaded: _downloadedCount(info),
           onDownload: _download,
           defaultHeight: widget.settings.settings.maxHeight,
         ),

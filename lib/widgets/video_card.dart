@@ -18,11 +18,15 @@ class VideoCard extends StatefulWidget {
     required this.info,
     required this.onDownload,
     this.defaultHeight,
+    this.downloaded = 0,
   });
 
   final VideoInfo info;
   final DownloadRequest onDownload;
   final int? defaultHeight;
+
+  /// Berapa video di sini yang sudah ada di riwayat.
+  final int downloaded;
 
   @override
   State<VideoCard> createState() => _VideoCardState();
@@ -94,6 +98,16 @@ class _VideoCardState extends State<VideoCard> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(subtitle, style: textTheme.bodyMedium),
+                  if (widget.downloaded > 0)
+                    Text(
+                      info.parts.length == 1
+                          ? 'Sudah pernah diunduh.'
+                          : '${widget.downloaded} dari ${info.parts.length} '
+                                'sudah pernah diunduh.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
                   if (info.separate)
                     Text(
                       'Video multi-part diunduh semua part-nya.',

@@ -47,3 +47,10 @@ String? normalizeBilibiliUrl(String input) {
   }
   return uri.toString();
 }
+
+/// Identitas video dan part-nya, agar variasi link yang sama dikenali.
+String videoKey(String url) {
+  final id = RegExp(r'BV[0-9A-Za-z]{10}|av\d+').firstMatch(url)?[0];
+  if (id == null) return url;
+  return '$id?${Uri.tryParse(url)?.queryParameters['p'] ?? '1'}';
+}

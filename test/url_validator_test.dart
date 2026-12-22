@@ -2,6 +2,12 @@ import 'package:bilibili_downloader/services/url_validator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('videoKey menyamakan variasi link', () {
+    const base = 'https://www.bilibili.com/video/BV1TtUdzGEH1';
+    expect(videoKey('$base/?spm=1'), videoKey('$base?p=1'));
+    expect(videoKey('$base?p=2'), isNot(videoKey(base)));
+  });
+
   test('menerima link video dan b23.tv', () {
     expect(
       normalizeBilibiliUrl(' https://www.bilibili.com/video/BV1TtUdzGEH1 '),

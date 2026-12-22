@@ -231,6 +231,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Buka').last);
     expect(opened, List.filled(2, history.entries.single.filePath));
+    expect((await store.load()), isEmpty);
+    expect(history.entries.single.url, video);
+
+    // Unduh lagi menganalisis link dan menandai yang sudah ada.
+    await tester.tap(find.byTooltip('Unduh lagi'));
+    await waitFor(tester, find.text('Sudah pernah diunduh.'));
+    await tester.tap(find.byTooltip('Riwayat'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();

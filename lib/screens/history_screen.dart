@@ -12,10 +12,12 @@ class HistoryScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.open = openPath,
+    this.browse = openUrl,
   });
 
   final HistoryController controller;
   final void Function(String path) open;
+  final void Function(String url) browse;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -131,6 +133,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
             onPressed: () => open(p.dirname(entry.filePath)),
             child: const Text('Buka folder'),
           ),
+          if (entry.url case final url?) ...[
+            IconButton(
+              tooltip: 'Unduh lagi',
+              icon: const Icon(Icons.replay),
+              // Layar utama yang menganalisis link yang dikembalikan.
+              onPressed: () => Navigator.pop(context, url),
+            ),
+            IconButton(
+              tooltip: 'Buka halaman video',
+              icon: const Icon(Icons.open_in_browser),
+              onPressed: () => widget.browse(url),
+            ),
+          ],
           IconButton(
             tooltip: 'Hapus dari riwayat',
             icon: const Icon(Icons.close),
