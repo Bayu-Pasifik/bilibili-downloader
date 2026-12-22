@@ -15,6 +15,8 @@ class QueueTile extends StatelessWidget {
     required this.onOpenFolder,
     required this.onOpenFile,
     required this.onRemove,
+    this.onMoveUp,
+    this.onMoveDown,
   });
 
   final DownloadTask task;
@@ -24,6 +26,10 @@ class QueueTile extends StatelessWidget {
   final VoidCallback onOpenFolder;
   final VoidCallback onOpenFile;
   final VoidCallback onRemove;
+
+  /// Null bila tidak bisa dipindah ke arah itu.
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
 
   String get _statusText => switch (task.status) {
     DownloadStatus.queued =>
@@ -72,6 +78,19 @@ class QueueTile extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (task.status == DownloadStatus.queued &&
+                (onMoveUp != null || onMoveDown != null)) ...[
+              IconButton(
+                tooltip: 'Naikkan giliran',
+                icon: const Icon(Icons.arrow_upward),
+                onPressed: onMoveUp,
+              ),
+              IconButton(
+                tooltip: 'Turunkan giliran',
+                icon: const Icon(Icons.arrow_downward),
+                onPressed: onMoveDown,
+              ),
+            ],
             ...switch (task.status) {
               DownloadStatus.queued ||
               DownloadStatus.downloading ||

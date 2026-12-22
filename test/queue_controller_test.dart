@@ -76,6 +76,20 @@ void main() {
     expect(task.status, DownloadStatus.failed);
   });
 
+  test('urutan antrean bisa ditukar', () async {
+    for (final url in ['a', 'b', 'c', 'd']) {
+      add(url);
+    }
+    final last = queue.tasks.last;
+    expect(queue.canMove(queue.tasks.first, 1), isFalse);
+    expect(queue.canMove(last, 1), isFalse);
+    queue.move(last, -1);
+    expect(queue.tasks.map((t) => t.url), ['a', 'b', 'd', 'c']);
+    downloader.handles.first.completer.complete('a.mp4');
+    await pumpEventQueue();
+    expect(downloader.handles.last.task.url, 'd');
+  });
+
   test('tugas ganda diabaikan', () {
     add('a');
     add('a');

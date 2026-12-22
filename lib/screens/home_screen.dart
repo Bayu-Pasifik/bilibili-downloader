@@ -350,6 +350,8 @@ class _HomeScreenState extends State<HomeScreen> {
         onOpenFolder: () => widget.open(task.outputDir),
         onOpenFile: () => widget.open(task.filePath!),
         onRemove: () => _queue.remove(task),
+        onMoveUp: _queue.canMove(task, -1) ? () => _queue.move(task, -1) : null,
+        onMoveDown: _queue.canMove(task, 1) ? () => _queue.move(task, 1) : null,
       ),
   ];
 

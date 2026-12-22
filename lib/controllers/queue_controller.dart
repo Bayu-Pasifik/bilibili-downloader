@@ -168,6 +168,31 @@ class QueueController extends ChangeNotifier {
     super.notifyListeners();
   }
 
+  /// Tetangga sesama antre ke arah [step] (-1 atau 1), atau -1.
+  int _neighbor(DownloadTask task, int step) {
+    for (
+      var i = tasks.indexOf(task) + step;
+      i >= 0 && i < tasks.length;
+      i += step
+    ) {
+      if (tasks[i].status == DownloadStatus.queued) return i;
+    }
+    return -1;
+  }
+
+  bool canMove(DownloadTask task, int step) =>
+      task.status == DownloadStatus.queued && _neighbor(task, step) >= 0;
+
+  /// Menukar giliran dengan tugas antre sebelum atau sesudahnya.
+  void move(DownloadTask task, int step) {
+    if (!canMove(task, step)) return;
+    final from = tasks.indexOf(task);
+    final to = _neighbor(task, step);
+    tasks[from] = tasks[to];
+    tasks[to] = task;
+    notifyListeners();
+  }
+
   /// Hanya yang sudah tidak berjalan yang bisa dibuang dari daftar.
   void remove(DownloadTask task) {
     if (task.status == DownloadStatus.queued || task.isActive) return;

@@ -242,6 +242,34 @@ void main() {
     await waitFor(tester, find.textContaining('Gagal: Gagal terhubung'));
   });
 
+  testWidgets('giliran dinaikkan lalu disimpan', (tester) async {
+    final store = QueueStore(File('${dir.path}/queue.json'));
+    await tester.pumpWidget(
+      app(
+        queueStore: store,
+        settings: SettingsController(
+          Settings(outputDir: dir.path, maxActive: 1),
+        ),
+        restored: [
+          for (var i = 1; i <= 3; i++)
+            DownloadTask(
+              id: i,
+              url: '$video?p=1&n=$i',
+              title: 'T$i',
+              quality: const Quality.audio(),
+              outputDir: dir.path,
+            ),
+        ],
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byTooltip('Naikkan giliran').last);
+    await tester.pump(const Duration(seconds: 1));
+    expect((await store.load()).map((t) => t.title), ['T1', 'T3', 'T2']);
+    await tester.tap(find.text('Batalkan semua'));
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));
     await store.save([
