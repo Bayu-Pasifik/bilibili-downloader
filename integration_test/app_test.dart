@@ -197,6 +197,32 @@ void main() {
     expect(dir.listSync().where((f) => f.path.endsWith('.mp4')), hasLength(1));
   });
 
+  testWidgets('jeda semua lalu lanjutkan semua', (tester) async {
+    await tester.pumpWidget(
+      app(
+        restored: [
+          for (final (i, id) in ['BV1TtUdzGEH1', 'BV1P24y1a7Lt'].indexed)
+            DownloadTask(
+              id: i + 1,
+              url: 'https://www.bilibili.com/video/$id',
+              title: id,
+              quality: const Quality.audio(),
+              outputDir: dir.path,
+            ),
+        ],
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Jeda semua'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Dijeda'), findsNWidgets(2));
+    final running = await Process.run('tasklist', []);
+    expect(running.stdout, isNot(contains('yt-dlp.exe')));
+
+    await tester.tap(find.text('Lanjutkan semua'));
+    await waitFor(tester, find.text('Selesai'), count: 2);
+  });
+
   testWidgets('antrean tersimpan dipulihkan dan diunduh', (tester) async {
     final store = QueueStore(File('${dir.path}/queue.json'));
     await store.save([

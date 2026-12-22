@@ -37,6 +37,30 @@ void main() {
     expect(downloader.handles, hasLength(3));
   });
 
+  test('jeda, lanjutkan, batalkan, dan ulangi sekaligus', () async {
+    for (final url in ['a', 'b', 'c']) {
+      add(url);
+    }
+    await queue.pauseAll();
+    await pumpEventQueue();
+    expect(queue.tasks.map((t) => t.status).toSet(), {DownloadStatus.paused});
+    expect(downloader.handles, hasLength(2));
+
+    queue.resumeAll();
+    expect(queue.tasks.where((t) => t.isActive), hasLength(2));
+    downloader.handles.last.completer.completeError(YtDlpException('x'));
+    await pumpEventQueue();
+    expect(queue.canRetryFailed, isTrue);
+    queue.retryFailed();
+    expect(queue.canRetryFailed, isFalse);
+
+    await queue.cancelAll();
+    await pumpEventQueue();
+    expect(queue.tasks.map((t) => t.status).toSet(), {
+      DownloadStatus.cancelled,
+    });
+  });
+
   test('tugas ganda diabaikan', () {
     add('a');
     add('a');

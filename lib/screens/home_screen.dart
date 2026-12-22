@@ -303,15 +303,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Widget> _queueList(BuildContext context) => [
     const SizedBox(height: 16),
-    Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('Antrean', style: Theme.of(context).textTheme.titleMedium),
-        if (_queue.hasFinished)
-          TextButton(
-            onPressed: _queue.clearFinished,
-            child: const Text('Bersihkan yang selesai'),
-          ),
+        Wrap(
+          children: [
+            if (_queue.canPauseAll)
+              TextButton(
+                onPressed: _queue.pauseAll,
+                child: const Text('Jeda semua'),
+              ),
+            if (_queue.canResumeAll)
+              TextButton(
+                onPressed: _queue.resumeAll,
+                child: const Text('Lanjutkan semua'),
+              ),
+            if (_queue.canPauseAll || _queue.canResumeAll)
+              TextButton(
+                onPressed: _queue.cancelAll,
+                child: const Text('Batalkan semua'),
+              ),
+            if (_queue.canRetryFailed)
+              TextButton(
+                onPressed: _queue.retryFailed,
+                child: const Text('Ulangi yang gagal'),
+              ),
+            if (_queue.hasFinished)
+              TextButton(
+                onPressed: _queue.clearFinished,
+                child: const Text('Bersihkan yang selesai'),
+              ),
+          ],
+        ),
       ],
     ),
     const SizedBox(height: 8),

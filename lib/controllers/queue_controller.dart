@@ -102,6 +102,29 @@ class QueueController extends ChangeNotifier {
 
   Future<void> cancelAll() => Future.wait([for (final t in tasks) cancel(t)]);
 
+  bool get canPauseAll => tasks.any(_pausable);
+  bool get canResumeAll => tasks.any((t) => t.status == DownloadStatus.paused);
+  bool get canRetryFailed =>
+      tasks.any((t) => t.status == DownloadStatus.failed);
+
+  static bool _pausable(DownloadTask t) =>
+      t.status == DownloadStatus.queued || t.isActive;
+
+  Future<void> pauseAll() => Future.wait([
+    for (final t in tasks)
+      if (_pausable(t)) pause(t),
+  ]);
+
+  void resumeAll() => _retryWhere(DownloadStatus.paused);
+
+  void retryFailed() => _retryWhere(DownloadStatus.failed);
+
+  void _retryWhere(DownloadStatus status) {
+    for (final t in [...tasks]) {
+      if (t.status == status) retry(t);
+    }
+  }
+
   /// Menghentikan semua proses saat aplikasi ditutup, tanpa menandai tugas
   /// sebagai dibatalkan di penyimpanan.
   Future<void> shutdown() async {
