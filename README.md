@@ -1,17 +1,58 @@
-# bilibili_downloader
+# Bilibili Downloader
 
-A new Flutter project.
+Aplikasi desktop Windows untuk menyimpan video Bilibili untuk ditonton secara offline. Memakai [yt-dlp](https://github.com/yt-dlp/yt-dlp) dan [FFmpeg](https://ffmpeg.org/) sebagai mesin download. Untuk pemakaian pribadi.
 
-## Getting Started
+## Fitur
 
-This project is a starting point for a Flutter application.
+- Link `bilibili.com`, `b23.tv`, atau ID `BV…`/`av…`
+- Pilih kualitas video atau audio saja (MP3)
+- Video multi-part: pilih part yang mau diunduh
+- Antrean dengan progress, batal, dan ulangi (maksimal 2 bersamaan)
+- Folder tujuan dan kualitas bawaan bisa diatur
 
-A few resources to get you started if this is your first Flutter project:
+## Persiapan
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```
+winget install yt-dlp.yt-dlp
+winget install Gyan.FFmpeg
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Aplikasi mencari keduanya di path yang dipilih pada Pengaturan, folder `bin\` di sebelah `.exe`, `PATH`, lalu alias WinGet.
+
+Bila download yang biasanya berhasil mulai gagal, perbarui `yt-dlp`:
+
+```
+winget upgrade yt-dlp.yt-dlp
+```
+
+## Menjalankan dan build
+
+Butuh Flutter dan Visual Studio Build Tools (beban kerja C++ desktop).
+
+```
+flutter pub get
+flutter run -d windows
+flutter build windows --release
+```
+
+Hasil build ada di `build\windows\x64\runner\Release\`. Salin seluruh folder itu, bukan hanya `.exe`.
+
+## Test
+
+```
+flutter analyze
+flutter test
+flutter test test/live_test.dart --dart-define=LIVE=true
+```
+
+Baris terakhir mengakses Bilibili sungguhan, jadi butuh internet, `yt-dlp`, dan `ffmpeg`. Jalankan hanya saat tidak ada proses `yt-dlp` atau `ffmpeg` lain.
+
+## Batasan
+
+- Belum ada login, sehingga kualitas yang butuh akun atau premium tidak tersedia.
+- Video yang dibatasi wilayah atau sudah dihapus tidak bisa diunduh.
+- Hanya diuji di Windows 11.
+
+## Dokumen
+
+[PRD](docs/PRD.md) · [Design](docs/DESIGN.md) · [Task](docs/Task.md)

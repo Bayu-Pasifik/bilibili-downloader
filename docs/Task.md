@@ -41,7 +41,7 @@ Verifikasi: widget test lolos; aplikasi dijalankan dengan `flutter run -d window
 
 - [x] **T15** Uji manual sesuai DESIGN bagian 10, perbaiki temuan.
 - [x] **T16** Nama aplikasi, ikon, ukuran jendela minimum.
-- [ ] **T17** README: cara pasang dependensi, menjalankan, dan build.
+- [x] **T17** README: cara pasang dependensi, menjalankan, dan build.
 - [ ] **T18** `flutter build windows --release`, coba `.exe` hasilnya.
 
 ## Fase 5: v1.1 (setelah MVP disetujui)
