@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 /// Harus sama dengan `version` di pubspec.yaml (dijaga oleh test).
-const appVersion = '1.2.1';
+const appVersion = '1.3.0';
 
 const _repo = 'Bayu-Pasifik/bilibili-downloader';
 
