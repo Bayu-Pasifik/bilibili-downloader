@@ -1,0 +1,205 @@
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../controllers/settings_controller.dart';
+import '../models/settings.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key, required this.controller});
+
+  final SettingsController controller;
+
+  static const _heights = [2160, 1440, 1080, 720, 480, 360];
+
+  Future<void> _pickOutputDir() async {
+    final path = await getDirectoryPath(
+      initialDirectory: controller.settings.outputDir,
+    );
+    if (path == null) return;
+    final s = controller.settings;
+    await controller.update(
+      Settings(
+        outputDir: path,
+        maxHeight: s.maxHeight,
+        ytdlpPath: s.ytdlpPath,
+        ffmpegPath: s.ffmpegPath,
+      ),
+    );
+  }
+
+  Future<String?> _pickExe() async {
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(label: 'Program', extensions: ['exe']),
+      ],
+    );
+    return file?.path;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pengaturan')),
+      body: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final s = controller.settings;
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              ListTile(
+                title: const Text('Folder tujuan'),
+                subtitle: Text(s.outputDir),
+                trailing: OutlinedButton(
+                  onPressed: _pickOutputDir,
+                  child: const Text('Ubah'),
+                ),
+              ),
+              ListTile(
+                title: const Text('Kualitas bawaan'),
+                trailing: DropdownButton<int>(
+                  value: _heights.contains(s.maxHeight) ? s.maxHeight : 0,
+                  items: [
+                    const DropdownMenuItem(value: 0, child: Text('Terbaik')),
+                    for (final height in _heights)
+                      DropdownMenuItem(
+                        value: height,
+                        child: Text('${height}p'),
+                      ),
+                  ],
+                  onChanged: (value) => controller.update(
+                    Settings(
+                      outputDir: s.outputDir,
+                      maxHeight: value == 0 ? null : value,
+                      ytdlpPath: s.ytdlpPath,
+                      ffmpegPath: s.ffmpegPath,
+                    ),
+                  ),
+                ),
+              ),
+              _BinaryTile(
+                name: 'yt-dlp',
+                path: controller.ytdlpPath,
+                manual: s.ytdlpPath != null,
+                versionArgument: '--version',
+                onPick: () async {
+                  final path = await _pickExe();
+                  if (path == null) return;
+                  await controller.update(
+                    Settings(
+                      outputDir: s.outputDir,
+                      maxHeight: s.maxHeight,
+                      ytdlpPath: path,
+                      ffmpegPath: s.ffmpegPath,
+                    ),
+                  );
+                },
+                onReset: () => controller.update(
+                  Settings(
+                    outputDir: s.outputDir,
+                    maxHeight: s.maxHeight,
+                    ffmpegPath: s.ffmpegPath,
+                  ),
+                ),
+              ),
+              _BinaryTile(
+                name: 'ffmpeg',
+                path: controller.ffmpegPath,
+                manual: s.ffmpegPath != null,
+                versionArgument: '-version',
+                onPick: () async {
+                  final path = await _pickExe();
+                  if (path == null) return;
+                  await controller.update(
+                    Settings(
+                      outputDir: s.outputDir,
+                      maxHeight: s.maxHeight,
+                      ytdlpPath: s.ytdlpPath,
+                      ffmpegPath: path,
+                    ),
+                  );
+                },
+                onReset: () => controller.update(
+                  Settings(
+                    outputDir: s.outputDir,
+                    maxHeight: s.maxHeight,
+                    ytdlpPath: s.ytdlpPath,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BinaryTile extends StatefulWidget {
+  const _BinaryTile({
+    required this.name,
+    required this.path,
+    required this.manual,
+    required this.versionArgument,
+    required this.onPick,
+    required this.onReset,
+  });
+
+  final String name;
+  final String? path;
+  final bool manual;
+  final String versionArgument;
+  final VoidCallback onPick;
+  final VoidCallback onReset;
+
+  @override
+  State<_BinaryTile> createState() => _BinaryTileState();
+}
+
+class _BinaryTileState extends State<_BinaryTile> {
+  late Future<String> _version = _readVersion();
+
+  @override
+  void didUpdateWidget(_BinaryTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.path != widget.path) _version = _readVersion();
+  }
+
+  Future<String> _readVersion() async {
+    final path = widget.path;
+    if (path == null) return 'tidak ditemukan';
+    try {
+      final result = await Process.run(path, [widget.versionArgument]);
+      final line = '${result.stdout}'.split('\n').first.trim();
+      return result.exitCode == 0 ? line : 'tidak bisa dijalankan';
+    } on ProcessException {
+      return 'tidak bisa dijalankan';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(widget.name),
+      subtitle: FutureBuilder(
+        future: _version,
+        builder: (context, snapshot) =>
+            Text('${widget.path ?? '-'}\n${snapshot.data ?? 'memeriksa...'}'),
+      ),
+      isThreeLine: true,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.manual)
+            TextButton(
+              onPressed: widget.onReset,
+              child: const Text('Otomatis'),
+            ),
+          OutlinedButton(onPressed: widget.onPick, child: const Text('Pilih')),
+        ],
+      ),
+    );
+  }
+}

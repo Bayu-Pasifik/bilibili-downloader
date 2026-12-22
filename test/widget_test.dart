@@ -1,14 +1,30 @@
+import 'package:bilibili_downloader/controllers/settings_controller.dart';
 import 'package:bilibili_downloader/main.dart';
+import 'package:bilibili_downloader/models/settings.dart';
+import 'package:bilibili_downloader/services/binary_locator.dart';
 import 'package:bilibili_downloader/services/ytdlp_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 
-BiliApp app(Analyzer analyzer, [Downloader? downloader]) => BiliApp(
+SettingsController settings({bool installed = true}) => SettingsController(
+  const Settings(outputDir: 'out'),
+  locator: BinaryLocator(
+    appDir: 'app',
+    pathVariable: 'bin',
+    exists: (_) => installed,
+  ),
+);
+
+BiliApp app(
+  Analyzer analyzer, [
+  Downloader? downloader,
+  SettingsController? controller,
+]) => BiliApp(
   analyzer: analyzer,
   downloader: downloader ?? FakeDownloader(),
-  outputDir: 'out',
+  settings: controller ?? settings(),
 );
 
 Future<void> analyze(WidgetTester tester, String input) async {

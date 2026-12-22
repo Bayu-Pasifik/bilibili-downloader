@@ -5,6 +5,7 @@ void main() {
   BinaryLocator locator(Set<String> files) => BinaryLocator(
     appDir: r'C:\app',
     pathVariable: r'C:\a;"C:\b";',
+    localAppData: r'C:\local',
     exists: files.contains,
   );
 
@@ -26,6 +27,11 @@ void main() {
       r'D:\x\yt-dlp.exe',
     );
     expect(l.find('yt-dlp', manualPath: r'D:\salah.exe'), isNull);
+  });
+
+  test('folder alias WinGet ikut dicari', () {
+    const link = r'C:\local\Microsoft\WinGet\Links\yt-dlp.exe';
+    expect(locator({link}).find('yt-dlp'), link);
   });
 
   test('tidak ditemukan', () {

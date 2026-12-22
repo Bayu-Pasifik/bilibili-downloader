@@ -5,24 +5,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controllers/analyze_controller.dart';
 import '../controllers/queue_controller.dart';
+import '../controllers/settings_controller.dart';
 import '../models/download_task.dart';
 import '../models/video_info.dart';
 import '../services/ytdlp_service.dart';
 import '../widgets/queue_tile.dart';
 import '../widgets/url_bar.dart';
 import '../widgets/video_card.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.analyzer,
     required this.downloader,
-    required this.outputDir,
+    required this.settings,
   });
 
   final Analyzer analyzer;
   final Downloader downloader;
-  final String outputDir;
+  final SettingsController settings;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -54,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ? '${info.title} - ${part.title}'
             : info.title,
         quality: quality,
-        outputDir: widget.outputDir,
+        outputDir: widget.settings.settings.outputDir,
       );
     }
   }
@@ -70,9 +72,23 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Bilibili Downloader')),
+      appBar: AppBar(
+        title: const Text('Bilibili Downloader'),
+        actions: [
+          IconButton(
+            tooltip: 'Pengaturan',
+            icon: const Icon(Icons.settings),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => SettingsScreen(controller: widget.settings),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([_analyze, _queue]),
+        listenable: Listenable.merge([_analyze, _queue, widget.settings]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -112,7 +128,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (_analyze.info case final info?) {
       return [
-        VideoCard(key: ValueKey(info), info: info, onDownload: _download),
+        VideoCard(
+          key: ValueKey(info),
+          info: info,
+          onDownload: _download,
+          defaultHeight: widget.settings.settings.maxHeight,
+        ),
       ];
     }
     return const [Center(child: Text('Tempel link Bilibili untuk mulai.'))];
