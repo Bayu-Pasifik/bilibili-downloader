@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilibili Downloader untuk Windows</title>
+<meta name="description" content="Simpan video Bilibili untuk ditonton offline. Aplikasi desktop Windows, gratis dan sumber terbuka.">
+<meta property="og:title" content="Bilibili Downloader untuk Windows">
+<meta property="og:description" content="Simpan videonya, tonton tanpa internet.">
+<meta property="og:image" content="https://bayu-pasifik.github.io/bilibili-downloader/shots/antrean.png">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#e8467c;--deep:#b9265a;--plum:#2a1220;--soft:#ffe8ef;--cyan:#6fd8ff;--ink:#2b2b2b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 Figtree,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",sans-serif;line-height:1.05;margin:0 0 .5em;text-wrap:balance}
+h2{font-size:clamp(2rem,4.5vw,3.25rem);font-weight:800;letter-spacing:-.02em}
+h3{font-size:1.4rem}
+a{color:var(--deep)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.wrap{width:min(1080px,100% - 40px);margin-inline:auto}
+img{max-width:100%;height:auto;display:block}
+
+.hero{position:relative;overflow:hidden;background:var(--plum);color:#fff;padding:28px 0 0}
+.lanes{position:absolute;inset:0 0 auto 0;height:620px;pointer-events:none}
+.lanes span{position:absolute;left:100%;white-space:nowrap;font-weight:600;text-shadow:0 1px 3px #000;opacity:.5;animation:fly linear infinite}
+@keyframes fly{to{transform:translateX(calc(-100vw - 100%))}}
+.hero.off .lanes{display:none}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative}
+nav b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.15rem}
+.toggle{font:600 .9rem Figtree,sans-serif;color:#fff;background:#ffffff14;border:1px solid #ffffff55;border-radius:99px;padding:7px 14px;cursor:pointer}
+.toggle[aria-pressed=true]{background:var(--pink);border-color:var(--pink)}
+.lead{position:relative;text-align:center;padding:80px 0 56px}
+h1{font-size:clamp(2.6rem,8vw,5.75rem);font-weight:800;letter-spacing:-.035em;text-shadow:0 4px 28px var(--plum),0 0 12px var(--plum)}
+.lead p{max-width:34em;margin:0 auto 32px;font-size:1.2rem;text-shadow:0 0 10px var(--plum),0 0 6px var(--plum)}
+.btn{display:inline-block;font-weight:600;text-decoration:none;border-radius:99px;padding:14px 28px;margin:5px}
+.btn.main{background:var(--pink);color:#fff;font-size:1.1rem}
+.btn.main:hover{background:var(--deep)}
+.btn.ghost{color:#fff;border:1px solid #ffffff66;background:var(--plum)}
+.btn.ghost:hover{border-color:#fff}
+.lead small{display:block;margin-top:14px;color:#f3c9d8}
+
+.player{position:relative;background:#fff;border-radius:16px 16px 0 0;overflow:hidden;box-shadow:0 -10px 80px #e8467c55;max-width:900px;margin-inline:auto}
+.player img{width:100%;aspect-ratio:900/620}
+.tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;background:var(--plum);padding:18px 16px;position:relative}
+.tabs button{font:600 .95rem Figtree,sans-serif;background:none;color:#fff;border:0;border-bottom:3px solid #ffffff33;padding:8px 14px;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--pink)}
+
+section{padding:96px 0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:40px}
+.cols h3{padding-top:14px;border-top:6px solid var(--pink)}
+.cols ul{list-style:none;padding:0;margin:0}
+.cols li{padding:9px 0;border-bottom:1px solid var(--soft)}
+
+.install{background:var(--soft)}
+ol{padding:0;list-style:none;counter-reset:s;max-width:720px}
+ol li{counter-increment:s;position:relative;padding:0 0 34px 68px}
+ol li::before{content:counter(s);position:absolute;left:0;top:-4px;width:44px;height:44px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:800 1.2rem "Bricolage Grotesque",sans-serif}
+.cmd{display:flex;gap:12px;align-items:center;background:var(--plum);color:#fff;border-radius:10px;padding:10px 10px 10px 16px;margin-top:8px}
+.cmd code{flex:1;overflow-x:auto;white-space:nowrap;font-size:.95rem}
+.cmd button{font:600 .85rem Figtree,sans-serif;background:var(--pink);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+
+details{border-bottom:2px solid var(--soft);max-width:760px}
+summary{cursor:pointer;font-weight:600;padding:18px 0;font-size:1.1rem}
+details p{margin:0 0 20px}
+
+footer{background:var(--plum);color:#f3c9d8;padding:56px 0;font-size:.95rem}
+footer a{color:#fff}
+@media(max-width:800px){.cols{grid-template-columns:1fr}.lead{padding-top:56px}section{padding:64px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lanes,.toggle{display:none}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="lanes" id="lanes" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav>
+      <b>Bilibili Downloader</b>
+      <button class="toggle" id="toggle" aria-pressed="true">弹 Danmaku</button>
+    </nav>
+    <div class="lead">
+      <h1>Simpan videonya,<br>tonton tanpa internet.</h1>
+      <p>Tempel link Bilibili, pilih kualitas, klik Download. Aplikasi desktop untuk Windows, gratis dan sumber terbuka.</p>
+      <a class="btn main" href="https://github.com/Bayu-Pasifik/bilibili-downloader/releases/latest">Unduh untuk Windows</a>
+      <a class="btn ghost" href="#pasang">Cara memasang</a>
+      <small>Diuji di Windows 11. Butuh yt-dlp dan FFmpeg.</small>
+    </div>
+    <div class="player">
+      <img id="shot" src="shots/antrean.png" width="1800" height="1240" alt="Antrean berisi tiga part video: dua sedang diunduh, satu menunggu giliran">
+    </div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Tampilan aplikasi">
+    <button role="tab" aria-selected="false" data-src="analisis" data-alt="Hasil analisis video dengan pilihan part, kualitas, subtitle, dan danmaku">Pilih kualitas</button>
+    <button role="tab" aria-selected="true" data-src="antrean" data-alt="Antrean berisi tiga part video: dua sedang diunduh, satu menunggu giliran">Antrean</button>
+    <button role="tab" aria-selected="false" data-src="riwayat" data-alt="Riwayat download dengan tombol buka file dan folder">Riwayat</button>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>Dari satu link sampai satu koleksi penuh</h2>
+    <div class="cols">
+      <div>
+        <h3>Ambil</h3>
+        <ul>
+          <li>Link bilibili.com, b23.tv, atau ID BV/av</li>
+          <li>Sampai 20 link sekaligus</li>
+          <li>Seret link dari browser, atau salin lalu terima tawarannya</li>
+          <li>Koleksi dan channel, sampai 200 video</li>
+          <li>Cari video langsung dari aplikasi</li>
+          <li>Pantau koleksi dan cek video barunya</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Atur</h3>
+        <ul>
+          <li>Jeda, lanjutkan, ulangi, dan atur urutan</li>
+          <li>1 sampai 5 download bersamaan</li>
+          <li>Jadwalkan, lalu matikan PC setelah selesai</li>
+          <li>Batas kecepatan dan proxy</li>
+          <li>Coba ulang otomatis saat koneksi terganggu</li>
+          <li>Peringatan bila disk hampir penuh</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Simpan</h3>
+        <ul>
+          <li>MP4 atau MKV, codec H.264, HEVC, atau AV1</li>
+          <li>Audio saja: MP3 atau M4A</li>
+          <li>Subtitle .srt dan danmaku .ass</li>
+          <li>Potong rentang waktu tertentu</li>
+          <li>Judul, cover, dan chapter tertanam di file</li>
+          <li>Riwayat yang bisa dicari</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="pasang">
+  <div class="wrap">
+    <h2>Pasang dalam tiga langkah</h2>
+    <ol>
+      <li><h3>Pasang yt-dlp dan FFmpeg</h3>Jalankan di PowerShell atau Terminal.
+        <div class="cmd"><code>winget install yt-dlp.yt-dlp</code><button>Salin</button></div>
+        <div class="cmd"><code>winget install Gyan.FFmpeg</code><button>Salin</button></div>
+      </li>
+      <li><h3>Unduh dan jalankan installer</h3>Ambil file <code>.exe</code> dari <a href="https://github.com/Bayu-Pasifik/bilibili-downloader/releases/latest">rilis terbaru</a>. Tidak butuh hak admin. Versi berikutnya bisa dipasang dari Pengaturan.</li>
+      <li><h3>Tempel link, lalu Download</h3>Selesai diunduh, buka hasilnya langsung dari antrean.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Sebelum mengunduh</h2>
+    <details><summary>Apakah perlu login?</summary><p>Tidak untuk video biasa. Kualitas premium dan subtitle butuh login lewat QR, file cookies.txt, atau Firefox. Cookies Chrome dan Edge tidak didukung. cookies.txt berisi sesi akunmu, jangan dibagikan.</p></details>
+    <details><summary>Video apa yang tidak bisa diunduh?</summary><p>Video yang dibatasi wilayah atau sudah dihapus.</p></details>
+    <details><summary>Download yang biasanya berhasil mendadak gagal?</summary><p>Perbarui yt-dlp lewat tombol "Perbarui" di Pengaturan.</p></details>
+    <details><summary>Boleh dipakai untuk apa?</summary><p>Untuk pemakaian pribadi. Hormati hak pembuat video.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="https://github.com/Bayu-Pasifik/bilibili-downloader">Kode sumber di GitHub</a>
+    <p>Proyek pribadi, bukan aplikasi resmi dan tidak berafiliasi dengan Bilibili. Tampilan di atas memakai data contoh.</p>
+  </div>
+</footer>
+
+<script>
+const lanes = document.getElementById('lanes');
+['前方高能','Bisa ditonton di kereta','1080p!','哈哈哈哈','Antreannya bisa dijeda','好看','Subtitle ikut tersimpan','awsl','Audio saja juga bisa','2333333','Koleksi penuh sekali klik','弹幕护体','Offline, tanpa buffering','下次一定','Danmaku ikut diunduh','太强了']
+  .forEach((text, i) => {
+    const s = document.createElement('span');
+    s.textContent = text;
+    s.style.cssText = `top:${60 + (i * 7 % 16) * 34}px;animation-duration:${14 + i * 5 % 11}s;animation-delay:-${i * 13 % 17}s;color:${['#fff','#fff','#6fd8ff','#ff9dbd'][i % 4]}`;
+    lanes.append(s);
+  });
+const toggle = document.getElementById('toggle');
+toggle.onclick = () => {
+  const off = document.getElementById('hero').classList.toggle('off');
+  toggle.setAttribute('aria-pressed', !off);
+};
+const tabs = document.querySelectorAll('[role=tab]');
+tabs.forEach(tab => tab.onclick = () => {
+  tabs.forEach(t => t.setAttribute('aria-selected', t === tab));
+  const img = document.getElementById('shot');
+  img.src = `shots/${tab.dataset.src}.png`;
+  img.alt = tab.dataset.alt;
+});
+document.querySelectorAll('.cmd button').forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.previousElementSibling.textContent);
+  b.textContent = 'Tersalin';
+  setTimeout(() => b.textContent = 'Salin', 1500);
+});
+</script>
+</body>
+</html>
